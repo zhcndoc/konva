@@ -97,9 +97,9 @@ expect([data[0], data[1], data[2]]).toEqual([255, 0, 0]);
 Konva 不会在图形上监听 `mousemove` 和 `mouseup`，甚至不会在 stage 容器上监听。拖动开始时，它会将这些事件附加到 `window`，因此即使指针离开 canvas，拖动仍会继续。合成拖动必须遵循这一点：
 
 ```js
-const container = stage.container();
+const content = stage.container().querySelector('.konvajs-content');
 
-container.dispatchEvent(new MouseEvent('mousedown', { clientX: 20, clientY: 20, bubbles: true }));
+content.dispatchEvent(new MouseEvent('mousedown', { clientX: 20, clientY: 20, bubbles: true }));
 window.dispatchEvent(new MouseEvent('mousemove', { clientX: 90, clientY: 60, bubbles: true }));
 window.dispatchEvent(new MouseEvent('mouseup',   { clientX: 90, clientY: 60, bubbles: true }));
 ```
@@ -154,4 +154,4 @@ Konva 会保留节点内部的指针偏移。它会根据从起点开始的总�
 
 ## 不使用 React 的纯 Konva
 
-Konva 可以通过后端模块在 Node 中运行，这与上面的所有设置都不同。请参阅 [Node.js](/docs/nodejs/nodejs-setup)，并注意如果你忘记安装和导入，Konva 会打印出确切的安装和导入代码行。
+Konva 在 Node.js 中通过后端模块运行，配置方式和上面的浏览器示例不同。参阅 [Node.js](/docs/nodejs/nodejs-setup) 指南。如果忘记导入后端模块，Konva 的提示会列出要导入的模块。

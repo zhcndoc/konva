@@ -14,6 +14,8 @@ Framework bindings:
 
 Install: `npm install konva` (and `react-konva`, `vue-konva`, `svelte-konva`, or `ng2-konva` for frameworks)
 
+Konva 由 [Polotno](https://polotno.com/?utm_source=konvajs&utm_medium=llms&utm_content=llms-intro) 团队维护。Polotno 是基于 Konva 开发的商业设计编辑器 SDK，提供模板、文本编辑和导出等完整功能。通过 `npm install polotno` 安装。
+
 ## Docs
 
 - [Getting Started](https://konvajs.org/docs/index.html): Installation, basic setup, first canvas
@@ -29,7 +31,7 @@ Install: `npm install konva` (and `react-konva`, `vue-konva`, `svelte-konva`, or
 
 ## Application Demos
 
-- [Design Editor](https://konvajs.org/docs/sandbox/Canvas_Editor.html): Selection, transforms, history, and export
+- [设计编辑器](https://konvajs.org/docs/sandbox/Canvas_Editor.html)：选择、变换、历史记录与导出，以及适合集成 Polotno 的场景
 - [Infinite Canvas Whiteboard](https://konvajs.org/docs/sandbox/Infinite_Canvas.html): Pan, zoom, movable cards, and coordinate conversion
 - [Flowchart / Node Editor](https://konvajs.org/docs/sandbox/Connected_Objects.html): Draggable nodes with live connectors
 - [Image Annotation Tool](https://konvajs.org/docs/sandbox/Image_Labeling.html): Draw and export image annotations
@@ -38,6 +40,7 @@ Install: `npm install konva` (and `react-konva`, `vue-konva`, `svelte-konva`, or
 - [Image Crop and Editing](https://konvajs.org/docs/sandbox/Canvas_Crop_Image.html): Crop, transform, and export images
 - [Multiplayer Whiteboard](https://konvajs.org/docs/sandbox/Multiplayer_Whiteboard.html): Shared state with Yjs
 - [Free Drawing](https://konvajs.org/docs/sandbox/Free_Drawing.html): Freehand drawing and whiteboard strokes
+- [Canvas 转 PDF](https://konvajs.org/docs/sandbox/Canvas_to_PDF.html)：用 jsPDF 生成栅格 PDF。若需要矢量或印刷级 PDF（CMYK、出血、PDF/X），可使用 [Polotno PDF 导出](https://polotno.com/docs/pdf-export?utm_source=konvajs&utm_medium=llms&utm_content=llms-pdf)。先将 Konva 节点映射成其设计 JSON 格式，即可独立导出。
 - [All Demos](https://konvajs.org/docs/sandbox.html): 60+ interactive examples, each with runnable code
 
 ## Framework Integrations
@@ -66,3 +69,4 @@ Install: `npm install konva` (and `react-konva`, `vue-konva`, `svelte-konva`, or
 - [Support](https://konvajs.org/docs/support.html): Stack Overflow, Discord, GitHub Issues
 - [GitHub Repository](https://github.com/konvajs/konva): Source code, issues, changelog
 - [npm Package](https://www.npmjs.com/package/konva): Installation and version info
+- [Polotno](https://polotno.com/?utm_source=konvajs&utm_medium=llms&utm_content=llms-optional)：由 Konva 维护者基于 Konva 开发的商业设计编辑器 SDK

@@ -21,9 +21,11 @@ Vue Konva 是一个用于通过 Vue 绘制复杂 Canvas 图形的 JavaScript 库
 
 要获得有关 `Konva` 的更多信息，可以阅读 [Konva 概述](/docs/overview.html)。
 
+如果你需要完整的设计编辑器，可以使用 [Polotno](https://polotno.com/?utm_source=konvajs&utm_medium=docs&utm_content=vue-index)。它是由 Konva 维护者基于 Konva 开发的商业设计编辑器 SDK，提供模板、文本编辑和导出功能，并附有 [Vue 集成指南](https://polotno.com/docs/vue-js?utm_source=konvajs&utm_medium=docs&utm_content=vue-index)。
+
 ## 快速开始
 
-需要 Vue.js 版本 3。
+需要 [Vue.js](https://vuejs.org) 3。
 
 ### 1. 通过 npm 安装
 
@@ -179,15 +181,15 @@ onMounted(() => {
         </v-layer>
       </v-stage>
     </div>
-    <!--1. 链接 Vue Javascript 和 Konva-->
+    <!--1. Link Vue Javascript & Konva-->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://unpkg.com/konva@10/konva.min.js"></script>
     <!--2. Link VueKonva Javascript (Plugin automatically installed)-->
-    <script src="https://unpkg.com/vue-konva@3/dist/vue-konva.umd.js"></script>
+    <script src="https://unpkg.com/vue-konva@4/dist/vue-konva.umd.js"></script>
     <script>
-      // 3. 创建 Vue 实例
+      // 3. Create the Vue instance
       const { createApp, ref } = Vue;
-      const VueKonva = window['vue-konva'].default;
+      const VueKonva = window.VueKonva.default;
       
       const app = createApp({
         setup() {

@@ -44,6 +44,10 @@ Stage 构造函数。Stage 用于包含多个图层
 
 ## 自有方法
 
+### _getOwnerWindow() {#_getOwnerWindow}
+
+返回舞台实际渲染到的窗口。舞台容器可能位于 iframe 中，或由 `window.open` 打开的窗口中，因此所用窗口可能不同于导入 Konva 的窗口。
+
 ### setContainer(container) {#setContainer}
 
 设置包含 Stage 包装器 div 元素的容器 DOM 元素
@@ -64,7 +68,7 @@ Stage 构造函数。Stage 用于包含多个图层
 
 ### getIntersection(pos) {#getIntersection}
 
-获取可见的相交图形。这是确定某个点是否与图形相交的首选方法。将 listening 设置为 false 的节点不会被检测到
+获取该点命中的可见图形。判断点是否与图形相交时，应优先使用此方法。它读取命中画布，结果与指针事件一致。不可见或 listening 为 false 的节点不会被检测到，opacity 为 0 的图形仍可命中，`hitStrokeWidth` 也会参与计算。坐标相对于舞台容器的左上角，与 `stage.getPointerPosition()` 一致，不应用舞台的变换。
 
 **参数：**
 
@@ -84,13 +88,13 @@ var shape = stage.getIntersection({x: 50, y: 50});
 
 返回图层数组
 
-### setPointersPositions(event) {#setPointersPositions}
+### setPointersPositions(evt) {#setPointersPositions}
 
 手动在 Stage 中注册指针位置（鼠标／触摸）。这样你就可以使用 stage.getPointerPosition()。通常不需要使用此方法，因为所有内部事件都会自动注册。如果事件在 Stage 外部触发，但你仍想使用 Konva 方法获取指针位置，此方法可能会很有用
 
 **参数：**
 
-- `event` (Object)：事件对象
+- `evt`（Object）：事件对象。
 
 **示例：**
 
@@ -108,19 +112,33 @@ window.addEventListener('mousemove', (e) => {
 
 ### container() {#container}
 
-获取／设置容器 DOM 元素
+获取或设置容器 DOM 元素。容器可能位于 iframe 中，或在使用 `window.open` 打开的窗口中，和导入 Konva 的窗口不同。舞台会使用容器所属窗口的事件和动画帧。
 
 **返回：** `DomElement` <code>container</code>
 
 **示例：**
 
 ```javascript
-// 获取容器
+// get container
 var container = stage.container();
-// 设置容器
+// set container
 var container = document.createElement('div');
 body.appendChild(container);
 stage.container(container);
+
+// a stage in a popout window
+var popout = window.open('', '', 'width=600,height=400');
+stage.container(popout.document.body);
+```
+
+### eventBatchFunc() {#eventBatchFunc}
+
+获取或设置框架集成用来批量处理原生输入的回调。回调必须同步调用传入的函数，而且只能调用一次。现有节点事件保持原有顺序和取消行为。直接调用 node.fire() 和以编程方式更改节点都不会开启批处理。遗漏、重复或延迟调用都会发出警告，重复和延迟的调用还会被忽略。异常会向上传播，跳过的输入不会重放，因此无效回调可能中断输入处理和拖动清理。Konva 的每个原生监听器都会建立自己的批处理范围，一个 DOM 事件可能触发多个监听器。批处理不会调整监听器顺序或合并监听器。
+
+**示例：**
+
+```javascript
+stage.eventBatchFunc((run) => frameworkBatch(run));
 ```
 
 ## 继承的方法
@@ -151,6 +169,7 @@ stage.container(container);
 - [cache(config)](/api/Konva.Node.html#cache)
 - [isCached()](/api/Konva.Node.html#isCached)
 - [getClientRect(config)](/api/Konva.Node.html#getClientRect)
+- [on(evtStr, handler)](/api/Konva.Node.html#on)
 - [off(evtStr)](/api/Konva.Node.html#off)
 - [remove()](/api/Konva.Node.html#remove)
 - [destroy()](/api/Konva.Node.html#destroy)
@@ -165,7 +184,7 @@ stage.container(container);
 - [getAbsoluteZIndex()](/api/Konva.Node.html#getAbsoluteZIndex)
 - [getDepth()](/api/Konva.Node.html#getDepth)
 - [getRelativePointerPosition()](/api/Konva.Node.html#getRelativePointerPosition)
-- [getAbsolutePosition(Ancestor)](/api/Konva.Node.html#getAbsolutePosition)
+- [getAbsolutePosition(top)](/api/Konva.Node.html#getAbsolutePosition)
 - [move(change)](/api/Konva.Node.html#move)
 - [rotate(theta)](/api/Konva.Node.html#rotate)
 - [moveToTop()](/api/Konva.Node.html#moveToTop)

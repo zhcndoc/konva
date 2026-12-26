@@ -77,11 +77,11 @@ Stage（每个画布区域一个）
 - **动画**：通过 `Konva.Animation` 实现基于帧的动画，通过 `Konva.Tween` 实现属性补间，支持 30 多种缓动函数
 - **滤镜**：Blur、Brightness、Contrast、Grayscale、HSL、Invert、Noise、Pixelate、Sepia、Threshold 和自定义滤镜
 - **序列化**：使用 `toJSON()` 和 `Konva.Node.create()` 保存和恢复节点树及其可序列化属性。图像、事件处理器和自定义绘制函数需要单独恢复。
-- **导出**：通过 `toDataURL()` 和 `toBlob()` 实现高质量图像导出（PNG、JPEG），通过第三方库导出 PDF
+- **导出**：使用 `toDataURL()` 和 `toBlob()` 进行高质量图像导出（PNG、JPEG），通过 jsPDF 等第三方库以 Canvas 图像的形式导出 PDF（不提供矢量或印刷级 PDF 输出）
 - **选择和变换**：内置 `Transformer`，用于交互式调整大小、旋转和缩放
 - **性能**：基于 Layer 的渲染、形状缓存以及用于处理数千个形状的优化 API
 - **跨平台**：可在桌面和移动浏览器上运行，并完整支持触摸事件
-- **Node.js**：通过 `canvas` npm 包实现服务端 Canvas 渲染
+- **Node.js 和 Web Worker**：通过 `canvas`、`skia-canvas` 或 `@napi-rs/canvas` 进行服务器端渲染，并在 `OffscreenCanvas` 上于主线程之外渲染
 - **TypeScript**：内置 TypeScript 类型定义
 
 ## 链接

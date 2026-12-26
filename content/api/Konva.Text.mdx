@@ -25,14 +25,14 @@ new Konva.Text(config)
 | fontStyle（可选） | `String` | 可以是 'normal'、'italic' 或 'bold'、'500'，甚至是 'italic bold'。默认值为 'normal' |
 | fontVariant（可选） | `String` | 可以是 normal 或 small-caps。默认值为 normal |
 | textDecoration（可选） | `String` | 可以是 line-through、underline 或空字符串。默认值为空字符串 |
-| underlineOffset（可选） | `String` | 下划线的偏移量。默认根据字体大小计算 |
+| underlineOffset（可选） | `Number` | 下划线偏移量，默认根据字号计算。 |
 | text | `String` |  |
 | align（可选） | `String` | 可以是 left、center、right 或 justify |
 | verticalAlign（可选） | `String` | 可以是 top、middle 或 bottom |
 | padding（可选） | `Number` |  |
 | lineHeight（可选） | `Number` | 默认为 1 |
 | wrap（可选） | `String` | 可以是 "word"、"char" 或 "none"。默认为 word |
-| ellipsis（可选） | `Boolean` | 可以是 true 或 false。默认为 false。如果 Konva.Text 配置为 wrap="none" 且 ellipsis=true，则会在末尾添加 "..." |
+| ellipsis（可选） | `Boolean` | 可设为 true 或 false，默认为 false。启用后，会截断无法容纳的文本并以“…”收尾。需要固定高度或设置 wrap="none"。 |
 | fill（可选） | `String` | 填充颜色 |
 | fillPatternImage（可选） | `Image` | 填充图案图像 |
 | fillPatternX（可选） | `Number` |  |
@@ -44,7 +44,7 @@ new Konva.Text(config)
 | fillPatternScaleX（可选） | `Number` |  |
 | fillPatternScaleY（可选） | `Number` |  |
 | fillPatternRotation（可选） | `Number` |  |
-| fillPatternRepeat（可选） | `String` | 可以是 "repeat"、"repeat-x"、"repeat-y" 或 "no-repeat"。默认值为 "no-repeat" |
+| fillPatternRepeat（可选） | `String` | 可设为 "repeat"、"repeat-x"、"repeat-y" 或 "no-repeat"，默认为 "repeat"。 |
 | fillLinearGradientStartPoint（可选） | `Object` | 包含 x 和 y 分量的对象 |
 | fillLinearGradientStartPointX（可选） | `Number` |  |
 | fillLinearGradientStartPointY（可选） | `Number` |  |
@@ -61,13 +61,16 @@ new Konva.Text(config)
 | fillRadialGradientStartRadius（可选） | `Number` |  |
 | fillRadialGradientEndRadius（可选） | `Number` |  |
 | fillRadialGradientColorStops（可选） | `Array` | 颜色停止点数组 |
+| fillRadialGradientScale（可选） | `Object` | 含 x 和 y 分量的对象。围绕梯度终点缩放，可生成椭圆形渐变。 |
+| fillRadialGradientScaleX（可选） | `Number` |  |
+| fillRadialGradientScaleY（可选） | `Number` |  |
 | fillEnabled（可选） | `Boolean` | 启用或禁用填充的标志。默认值为 true |
-| fillPriority（可选） | `String` | 可以是 color、linear-gradient、radial-graident 或 pattern。默认值为 color。fillPriority 属性可以非常方便地在不同填充类型之间切换。例如，如果你想在填充颜色样式和填充图案样式之间切换，只需设置 fill 属性和 fillPattern 属性，然后使用 setFillPriority('color') 以颜色填充渲染图形，或使用 setFillPriority('pattern') 以填充图案配置渲染图形 |
+| fillPriority（可选） | `String` | 可设为 color、linear-gradient、radial-gradient 或 pattern，默认为 color。fillPriority 属性便于切换填充类型。例如，同时设置 fill 和 fillPattern 后，可用 setFillPriority('color') 渲染纯色填充，或用 setFillPriority('pattern') 渲染图案填充。 |
 | stroke（可选） | `String` | 描边颜色 |
 | strokeWidth（可选） | `Number` | 描边宽度 |
 | fillAfterStrokeEnabled（可选） | `Boolean` | 是否在描边之后绘制填充？默认值为 false |
-| hitStrokeWidth（可选） | `Number` | 命中画布上的描边大小。默认值为 "auto"，等于 strokeWidth |
-| strokeHitEnabled（可选） | `Boolean` | 启用或禁用描边命中区域的标志。默认值为 true |
+| hitStrokeWidth（可选） | `Number\|String` | 命中画布上的描边宽度。默认为 "auto"，即等于 strokeWidth。 |
+| strokeHitEnabled（可选） | `Boolean` | 已废弃，请使用 hitStrokeWidth。用于启用或禁用描边命中区域，默认为 true。 |
 | perfectDrawEnabled（可选） | `Boolean` | 启用或禁用使用缓冲画布的标志。默认值为 true |
 | shadowForStrokeEnabled（可选） | `Boolean` | 启用或禁用描边阴影的标志。默认值为 true |
 | strokeScaleEnabled（可选） | `Boolean` | 启用或禁用描边缩放的标志。默认值为 true |
@@ -368,7 +371,7 @@ text.lineHeight(2);
 
 ### wrap(wrap) {#wrap}
 
-获取／设置换行方式。可以是 "word"、"char" 或 "none"。默认值为 "word"。在 "word" 换行模式下，如果某个单词无法在不换行的情况下放入所需宽度内，该单词仍然可以被换行
+获取或设置换行方式。可设为 "word"、"char" 或 "none"，默认为 "word"。在 "word" 模式下，若单词过宽而无法整词放入目标宽度，也会在词中换行。中文和日文允许在字符间换行，但不会把结束标点放在行首，也不会把起始标点放在行尾。
 
 **参数：**
 
@@ -388,7 +391,7 @@ text.wrap('word');
 
 ### ellipsis(ellipsis) {#ellipsis}
 
-获取／设置省略号。可以是 true 或 false。默认值为 false。如果 ellipses 为 true，当没有足够空间写入字符时，Konva 会在文本末尾添加 "..."。只有在同时限制文本的宽度和高度时才可能实现
+获取或设置是否显示省略号。可设为 true 或 false，默认为 false。若 ellipsis 为 true，Konva 会截断无法容纳的文本，并以单字符“…”收尾。需要固定高度或将 wrap 设为 "none"。
 
 **参数：**
 
@@ -482,7 +485,7 @@ text.underlineOffset(5);
 
 ### charRenderFunc(charRenderFunc) {#charRenderFunc}
 
-获取／设置逐字符渲染钩子。回调会在绘制前针对每个字素调用。它可以修改所提供的上下文（例如平移、旋转、更改样式），并应返回 void。注意：逐字符渲染可能会禁用原生字距调整／连字
+获取或设置逐字符渲染钩子。除从右到左排列的文本外，每个字素在绘制前都会调用该回调。回调可更改传入的上下文，例如平移、旋转或修改样式，返回值应为 void。请注意，逐字符渲染可能禁用原生字距调整和连字。
 
 **参数：**
 
@@ -493,10 +496,11 @@ text.underlineOffset(5);
 **示例：**
 
 ```javascript
-// apply small x-translation to every second character
+// apply small x-translation and a custom color to every second character
 text.charRenderFunc(function(props) {
   if (props.index % 2 === 1) {
     props.context.translate(2, 0);
+    props.context.fillStyle = 'red';
   }
 });
 ```
@@ -527,6 +531,7 @@ text.charRenderFunc(function(props) {
 - [miterLimit(miterLimit)](/api/Konva.Shape.html#miterLimit)
 - [sceneFunc(drawFunc)](/api/Konva.Shape.html#sceneFunc)
 - [hitFunc(drawFunc)](/api/Konva.Shape.html#hitFunc)
+- [selfRectFunc(selfRectFunc)](/api/Konva.Shape.html#selfRectFunc)
 - [dash(dash)](/api/Konva.Shape.html#dash)
 - [shadowColor(color)](/api/Konva.Shape.html#shadowColor)
 - [shadowBlur(blur)](/api/Konva.Shape.html#shadowBlur)
@@ -543,6 +548,9 @@ text.charRenderFunc(function(props) {
 - [fillRadialGradientStartRadius(radius)](/api/Konva.Shape.html#fillRadialGradientStartRadius)
 - [fillRadialGradientEndRadius(radius)](/api/Konva.Shape.html#fillRadialGradientEndRadius)
 - [fillRadialGradientColorStops(colorStops)](/api/Konva.Shape.html#fillRadialGradientColorStops)
+- [fillRadialGradientScale(scale)](/api/Konva.Shape.html#fillRadialGradientScale)
+- [fillRadialGradientScaleX(x)](/api/Konva.Shape.html#fillRadialGradientScaleX)
+- [fillRadialGradientScaleY(y)](/api/Konva.Shape.html#fillRadialGradientScaleY)
 - [fillPatternRepeat(repeat)](/api/Konva.Shape.html#fillPatternRepeat)
 - [fillEnabled(enabled)](/api/Konva.Shape.html#fillEnabled)
 - [strokeEnabled(enabled)](/api/Konva.Shape.html#strokeEnabled)
@@ -559,7 +567,7 @@ text.charRenderFunc(function(props) {
 - [fillLinearGradientStartPoint(startPoint)](/api/Konva.Shape.html#fillLinearGradientStartPoint)
 - [strokeLinearGradientStartPoint(startPoint)](/api/Konva.Shape.html#strokeLinearGradientStartPoint)
 - [fillLinearGradientStartPointX(x)](/api/Konva.Shape.html#fillLinearGradientStartPointX)
-- [linearLinearGradientStartPointX(x)](/api/Konva.Shape.html#linearLinearGradientStartPointX)
+- [strokeLinearGradientStartPointX(x)](/api/Konva.Shape.html#strokeLinearGradientStartPointX)
 - [fillLinearGradientStartPointY(y)](/api/Konva.Shape.html#fillLinearGradientStartPointY)
 - [strokeLinearGradientStartPointY(y)](/api/Konva.Shape.html#strokeLinearGradientStartPointY)
 - [fillLinearGradientEndPoint(endPoint)](/api/Konva.Shape.html#fillLinearGradientEndPoint)
@@ -583,6 +591,7 @@ text.charRenderFunc(function(props) {
 - [cache(config)](/api/Konva.Node.html#cache)
 - [isCached()](/api/Konva.Node.html#isCached)
 - [getClientRect(config)](/api/Konva.Node.html#getClientRect)
+- [on(evtStr, handler)](/api/Konva.Node.html#on)
 - [off(evtStr)](/api/Konva.Node.html#off)
 - [remove()](/api/Konva.Node.html#remove)
 - [destroy()](/api/Konva.Node.html#destroy)
@@ -597,7 +606,7 @@ text.charRenderFunc(function(props) {
 - [getAbsoluteZIndex()](/api/Konva.Node.html#getAbsoluteZIndex)
 - [getDepth()](/api/Konva.Node.html#getDepth)
 - [getRelativePointerPosition()](/api/Konva.Node.html#getRelativePointerPosition)
-- [getAbsolutePosition(Ancestor)](/api/Konva.Node.html#getAbsolutePosition)
+- [getAbsolutePosition(top)](/api/Konva.Node.html#getAbsolutePosition)
 - [move(change)](/api/Konva.Node.html#move)
 - [rotate(theta)](/api/Konva.Node.html#rotate)
 - [moveToTop()](/api/Konva.Node.html#moveToTop)

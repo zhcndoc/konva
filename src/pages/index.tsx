@@ -227,6 +227,20 @@ export const konvaUsers = [
     url: "https://moddy.io/moddy-2d/",
     small: true,
   },
+  {
+    name: "Knovum",
+    description: <Translate id="homepage.showcase.knovum">以本地数据为核心的 AI 知识工作空间，整理资料并用它创作</Translate>,
+    image: "/assets/users/knovum.jpg",
+    url: "https://github.com/madebyzan/knovum",
+    small: true,
+  },
+  {
+    name: "Wavegrain",
+    description: <Translate id="homepage.showcase.wavegrain">为品牌制作 TikTok 幻灯片和 Instagram 轮播图，在 react-konva 画布上编辑</Translate>,
+    image: "/assets/users/wavegrain.jpg",
+    url: "https://wavegrain.com/",
+    small: true,
+  },
 ];
 
 function AnimatedSubtitle() {

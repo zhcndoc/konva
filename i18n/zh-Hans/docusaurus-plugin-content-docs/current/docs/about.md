@@ -77,11 +77,11 @@ Stage (one per canvas area)
 - **动画**：通过 `Konva.Animation` 实现基于帧的动画，通过 `Konva.Tween` 和 30 多种缓动函数实现属性补间
 - **滤镜**：Blur、Brightness、Contrast、Grayscale、HSL、Invert、Noise、Pixelate、Sepia、Threshold 和自定义滤镜
 - **序列化**：使用 `toJSON()` 和 `Konva.Node.create()` 保存并恢复节点树及其可序列化属性。图像、事件处理函数和自定义绘制函数必须单独恢复。
-- **导出**：使用 `toDataURL()` 和 `toBlob()` 进行高质量图像导出（PNG、JPEG），通过第三方库导出 PDF
+- **导出**：使用 `toDataURL()` 和 `toBlob()` 进行高质量图像导出（PNG、JPEG），通过 jsPDF 等第三方库以 Canvas 图像的形式导出 PDF（不提供矢量或印刷级 PDF 输出）
 - **选择与变换**：使用内置 `Transformer` 进行交互式调整大小、旋转和缩放
 - **性能**：基于图层的渲染、图形缓存和优化 API，可处理数千个图形
 - **跨平台**：支持完整触摸事件，可在桌面和移动浏览器上运行
-- **Node.js**：通过 `canvas` npm 包进行服务器端 Canvas 渲染
+- **Node.js 和 Web Worker**：通过 `canvas`、`skia-canvas` 或 `@napi-rs/canvas` 进行服务器端渲染，并在 `OffscreenCanvas` 上于主线程之外渲染
 - **TypeScript**：内置 TypeScript 类型定义
 
 ## 链接
@@ -106,4 +106,4 @@ Stage (one per canvas area)
 [![Made with Konva](https://img.shields.io/badge/Made%20with-Konva-blue)](https://konvajs.org)
 ```
 
-[![使用 Konva 构建](https://img.shields.io/badge/Made%20with-Konva-blue)](https://konvajs.org)。
+[![使用 Konva 构建](https://img.shields.io/badge/Made%20with-Konva-blue)](https://konvajs.org)

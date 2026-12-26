@@ -176,7 +176,7 @@ tr.on('dragmove', () => {
 import { useState, useEffect, useRef } from 'react';
 import { Stage, Layer, Rect, Transformer } from 'react-konva';
 
-// 计算边界框的辅助函数
+// Helper functions for calculating bounding boxes
 const getCorner = (pivotX, pivotY, diffX, diffY, angle) => {
   const distance = Math.sqrt(diffX * diffX + diffY * diffY);
   angle += Math.atan2(diffY, diffX);
@@ -262,7 +262,7 @@ const LimitedDragAndResize = () => {
   const shapeRefs = useRef(new Map());
   const trRef = useRef(null);
   
-  // 在层装载后设置变形器
+  // Set up Transformer after the layer mounts
   useEffect(() => {
     if (trRef.current) {
       const nodes = shapes.map(shape => shapeRefs.current.get(shape.id));
@@ -270,7 +270,7 @@ const LimitedDragAndResize = () => {
     }
   }, [shapes]);
   
-  // 处理窗口大小调整
+  // Handle window resize
   useEffect(() => {
     const handleResize = () => {
       setStageSize({
@@ -283,7 +283,7 @@ const LimitedDragAndResize = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
   
-  // 变形器的边界函数
+  // Boundary function for Transformer
   const boundBoxFunc = (oldBox, newBox) => {
     const box = getClientRect(newBox);
     
@@ -315,7 +315,7 @@ const LimitedDragAndResize = () => {
     }));
   };
   
-  // 处理变形器组的拖动
+  // Handle drag for transformer group
   const handleTransformerDrag = (e) => {
     if (!trRef.current) return;
     
@@ -345,6 +345,8 @@ const LimitedDragAndResize = () => {
         newAbsPos.y = stageSize.height - box.height - offsetY;
       }
       
+      // Repeated drags can clamp to the same state coordinates.
+      // Update the node directly because React-Konva skips unchanged props.
       shape.setAbsolutePosition(newAbsPos);
     });
 

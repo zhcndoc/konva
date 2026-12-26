@@ -297,6 +297,8 @@ const EditableText = () => {
     const scaleX = node.scaleX();
     const newWidth = node.width() * scaleX;
     setTextWidth(newWidth);
+    // The left resize anchor also changes the node position.
+    setPosition(node.position());
     node.setAttrs({
       width: newWidth,
       scaleX: 1,
@@ -314,10 +316,13 @@ const EditableText = () => {
           fontSize={20}
           draggable
           width={textWidth}
-          onDragEnd={(e) => setPosition(e.target.position())}
           onDblClick={handleTextDblClick}
           onDblTap={handleTextDblClick}
           onTransform={handleTransform}
+          onDragEnd={(e) => {
+            // Konva moves the node directly, so save its position in state.
+            setPosition(e.target.position());
+          }}
           visible={!isEditing}
         />
         {isEditing && (

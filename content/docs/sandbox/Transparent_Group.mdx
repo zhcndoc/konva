@@ -3,7 +3,7 @@ title: 如何一次对多个图形应用透明度？
 sidebar_label: 透明组
 hide_table_of_contents: true
 slug: Transparent_Group.html
-description: "使用 Konva 组缓存对一组重叠形状应用统一的透明度。"
+description: "使用隔离的 Konva 组，为一组重叠图形应用统一透明度。"
 ---
 
 # 如何一次对多个图形应用透明度？
@@ -16,15 +16,11 @@ description: "使用 Konva 组缓存对一组重叠形状应用统一的透明�
 
 ### 如果我们不希望看到透明图形的重叠区域怎么办？
 
-有一种办法可以修正这种默认行为。你只需使用 `group.cache()` 缓存整个组。缓存组会将其转换为位图，并绘制到外部画布上。在下一次绘制调用时，`Konva` 会用这个生成的画布来绘制整个组，并将不透明度应用于整个图像。
+为组设置 `isolated: true`（需要 Konva 10.7.0 或更高版本）。隔离组会先在单独的 Canvas 上绘制其中的图形（不应用组的不透明度），然后将该图像绘制到图层上，并只应用一次不透明度。组的内容保持实时更新，因此你可以更改、动画化或拖动其中的图形。请参阅[隔离组](/docs/groups_and_layers/Isolated_Groups.html)，了解隔离如何将混合模式限制在组内。
 
-因此，在 `Konva` 为这样的组生成位图缓存的同时，它会忽略内部形状的透明度，只绘制内部形状的内容。
+在旧版本中，请改用 `group.cache()` 缓存组。缓存组是一张快照：组内发生任何更改后，都必须再次调用 `cache()`，这项操作开销较大，不适合在动画中或每次 mousemove 时执行。
 
-**请记住：如果某个组被缓存，那么它有一些缓存节点的限制。比如你对内部的形状属性进行了更改，你需要重新缓存该组。这个操作较为耗费性能，不建议频繁使用，比如在动画中或每次鼠标移动时都进行。**
-
-在下面的示例中，左侧展示默认行为，右侧展示缓存后修正的行为。
-
-试着拖动两组，观察透明度的效果差异。左侧组展示默认的行为，具有可见的重叠区域；右侧组则通过缓存，使整个组作为一个单一的透明单元处理。
+在以下示例中，左侧组使用默认行为，右侧组是隔离组。拖动两个组进行比较：左侧可以看到图形的重叠区域，而右侧组作为一个整体图像变透明。
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
@@ -33,7 +29,7 @@ import TabItem from "@theme/TabItem";
   <TabItem value="Vanilla" default>
 ```js live vanilla
 import Konva from 'konva';
-// 舞台设置
+// Stage setup
 const width = window.innerWidth;
 const height = window.innerHeight;
 
@@ -46,7 +42,7 @@ const stage = new Konva.Stage({
 const layer = new Konva.Layer();
 stage.add(layer);
 
-// 创建一个包含两个重叠图形的默认组
+// lets create default group with two overlapping shapes
 const group1 = new Konva.Group({
   opacity: 0.5,
   x: 50,
@@ -70,32 +66,24 @@ group1.add(
 );
 layer.add(group1);
 
-// 创建第二个组
+// lets create the second group
 const group2 = group1.clone({ x: 250 });
 layer.add(group2);
 
-// 要改变不透明度行为，只需要缓存整个组
-group2.cache();
+// draw the whole group as one image, so opacity applies once
+group2.isolated(true);
 ```
   </TabItem>
   <TabItem value="React">
 ```js live react
 import { Stage, Layer, Group, Rect, Circle } from 'react-konva';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 const App = () => {
-  const group2Ref = useRef(null);
   const [groups, setGroups] = useState({
     default: { x: 50, y: 50 },
-    cached: { x: 250, y: 50 },
+    isolated: { x: 250, y: 50 },
   });
-
-  useEffect(() => {
-    if (group2Ref.current) {
-      // 缓存第二个组以改变不透明度行为
-      group2Ref.current.cache();
-    }
-  }, []);
 
   const sharedGroupProps = {
     opacity: 0.5,
@@ -109,12 +97,12 @@ const App = () => {
     }));
   };
 
-  const renderGroup = (id, ref = null) => (
+  const renderGroup = (id) => (
     <Group
       {...sharedGroupProps}
       x={groups[id].x}
       y={groups[id].y}
-      ref={ref}
+      isolated={id === 'isolated'}
       onDragEnd={(e) => handleDragEnd(id, e)}
     >
       <Rect width={100} height={100} fill="red" />
@@ -127,8 +115,8 @@ const App = () => {
       <Layer>
         {/* Default group with overlapping shapes */}
         {renderGroup('default')}
-        {/* Cached group with fixed opacity behavior */}
-        {renderGroup('cached', group2Ref)}
+        {/* Isolated group: opacity applies to the whole group */}
+        {renderGroup('isolated')}
       </Layer>
     </Stage>
   );
@@ -142,13 +130,13 @@ export default App;
 <template>
   <v-stage :config="stageConfig">
     <v-layer>
-      <!-- 默认组，包含重叠的图形 -->
+      <!-- Default group with overlapping shapes -->
       <v-group :config="{ ...groupConfig, x: 50 }">
         <v-rect :config="rectConfig" />
         <v-circle :config="circleConfig" />
       </v-group>
-      <!-- 缓存组，修正了不透明度行为 -->
-      <v-group ref="group2" :config="{ ...groupConfig, x: 250 }">
+      <!-- Isolated group: opacity applies to the whole group -->
+      <v-group :config="{ ...groupConfig, x: 250, isolated: true }">
         <v-rect :config="rectConfig" />
         <v-circle :config="circleConfig" />
       </v-group>
@@ -157,10 +145,6 @@ export default App;
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-
-const group2 = ref(null);
-
 const stageConfig = {
   width: window.innerWidth,
   height: 400,
@@ -184,13 +168,6 @@ const circleConfig = {
   radius: 70,
   fill: 'green',
 };
-
-onMounted(() => {
-  if (group2.value) {
-    // 缓存第二个组，修正不透明度行为
-    group2.value.getNode().cache();
-  }
-});
 </script>
 ```
   </TabItem>

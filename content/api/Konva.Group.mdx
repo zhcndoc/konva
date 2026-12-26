@@ -19,6 +19,7 @@ Group 构造函数。Group 用于包含形状或其他 Group。
 | 名称 | 类型 | 描述 |
 | ---- | ---- | ----------- |
 | config | `Object` |  |
+| isolated（可选） | `Boolean` | 将子节点实时合成为一张图像。 |
 | x（可选） | `Number` |  |
 | y（可选） | `Number` |  |
 | width（可选） | `Number` |  |
@@ -45,6 +46,26 @@ Group 构造函数。Group 用于包含形状或其他 Group。
 | clipFunc（可选） | `function` | 设置裁剪函数 |
 
 **继承自：** [Konva.Container](/api/Konva.Container.html)
+
+## 自有方法
+
+### isolated(isolated) {#isolated}
+
+获取或设置组隔离，默认为 false。启用后，每次绘制场景都会将子节点绘制到透明画布上，然后对整张合成图像一次性应用组的 opacity 和 globalCompositeOperation。子节点的混合模式和擦除操作只影响该画布内的内容。显式调用 cache() 仍会创建快照，clearCache() 则恢复实时绘制。命中检测行为保持原样，包括被擦除区域的命中。如果源为视频或画布，请在其内容变化时安排重绘。缓冲区会按目标像素比预留足够的内容边界。缓冲区原点移动会改变底层对边缘像素的覆盖，少量边缘像素可能有明显差异，隔离无法保证抗锯齿效果逐像素一致。和 cache() 一样，自定义绘制（sceneFunc、charRenderFunc）必须通过 selfRectFunc 或覆盖 getSelfRect() 提供准确的边界，包括在自身大小之外绘制的像素。文本边界为各行高度加一个字号，叠加了许多变音标记的字形可能被裁剪。node-canvas 的阴影可能受位图原点影响。同级组共用缓冲区，每次绘制图层后释放未使用或过大的缓冲区。
+
+**参数：**
+
+- `isolated`（Boolean）
+
+**返回值：** `Boolean`
+
+**示例：**
+
+```javascript
+const group = new Konva.Group({ isolated: true, opacity: 0.5 });
+group.add(shape1, shape2);
+group.isolated(false);
+```
 
 ## 继承的方法
 
@@ -74,6 +95,7 @@ Group 构造函数。Group 用于包含形状或其他 Group。
 - [cache(config)](/api/Konva.Node.html#cache)
 - [isCached()](/api/Konva.Node.html#isCached)
 - [getClientRect(config)](/api/Konva.Node.html#getClientRect)
+- [on(evtStr, handler)](/api/Konva.Node.html#on)
 - [off(evtStr)](/api/Konva.Node.html#off)
 - [remove()](/api/Konva.Node.html#remove)
 - [destroy()](/api/Konva.Node.html#destroy)
@@ -88,7 +110,7 @@ Group 构造函数。Group 用于包含形状或其他 Group。
 - [getAbsoluteZIndex()](/api/Konva.Node.html#getAbsoluteZIndex)
 - [getDepth()](/api/Konva.Node.html#getDepth)
 - [getRelativePointerPosition()](/api/Konva.Node.html#getRelativePointerPosition)
-- [getAbsolutePosition(Ancestor)](/api/Konva.Node.html#getAbsolutePosition)
+- [getAbsolutePosition(top)](/api/Konva.Node.html#getAbsolutePosition)
 - [move(change)](/api/Konva.Node.html#move)
 - [rotate(theta)](/api/Konva.Node.html#rotate)
 - [moveToTop()](/api/Konva.Node.html#moveToTop)

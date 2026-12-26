@@ -66,7 +66,7 @@ node.clearCache();
 - `config.height`（Number）（可选）
 - `config.offset`（Number）（可选）：使 canvas 在所有方向上增加 `offset` 个像素的大小。
 - `config.drawBorder`（Boolean）（可选）：设置为 true 时，将在缓存区域周围绘制红色边框，以便调试
-- `config.pixelRatio`（Number）（可选）：更改缓存图像的质量（或像素比率）。pixelRatio = 2 将生成大小为 2 倍的缓存。
+- `config.pixelRatio`（Number，可选）：缓存画布的像素比，即节点的每个 CSS 像素对应的画布像素数。默认使用设备像素比 `Konva.pixelRatio`。提高此值可让节点放大后的缓存保持清晰。
 - `config.imageSmoothingEnabled`（Boolean）（可选）：控制创建的缓存 canvas 的 imageSmoothingEnabled 属性
 - `config.hitCanvasPixelRatio`（Number）（可选）：更改缓存命中 canvas 的质量（或像素比率）。
 
@@ -108,7 +108,7 @@ node.cache({
 
 ### getClientRect(config) {#getClientRect}
 
-返回节点的客户端矩形 \{x, y, width, height\}。此矩形还包括所有样式（描边、阴影等）。此方法的用途类似于 DOM 的 getBoundingClientRect API。
+返回节点的客户端矩形 \{x, y, width, height\}，包括描边和阴影等样式所占的范围，作用类似于 DOM 的 getBoundingClientRect API。非缩放描边的边距会从其绘制画布转换到指定的坐标系。缓存描边使用缓存的坐标系，像素会随缓存位图一起缩放。
 
 **参数：**
 
@@ -148,6 +148,69 @@ rect.getClientRect();
 // returns Object {x: -2, y: 46, width: 104, height: 208}
 ```
 
+### on(evtStr, handler) {#on}
+
+为节点绑定事件。KonvaJS 支持 mouseover、mousemove、mouseout、mouseenter、mouseleave、mousedown、mouseup、wheel、contextmenu、click、dblclick、touchstart、touchmove、touchend、tap、dbltap、dragstart、dragmove、dragend 和 destroy 事件。传入以空格分隔的事件名字符串可一次绑定多个事件，例如 'mousedown mouseup mousemove'。可添加命名空间，例如 'click.foobar'。
+
+**参数：**
+
+- `evtStr`（String）：例如 'click'、'mousedown touchstart'、'mousedown.foo touchstart.foo'。
+- `handler`（function）：处理函数。该函数的第一个参数是事件对象。事件对象包含 `target`（事件的主要目标）、`currentTarget`（当前节点监听器）和 `evt`（原生浏览器事件）
+
+**返回值：** `Konva.Node` 
+
+**示例：**
+
+```javascript
+// add click listener
+node.on('click', function() {
+  console.log('you clicked me!');
+});
+
+// get the target node
+node.on('click', function(evt) {
+  console.log(evt.target);
+});
+
+// stop event propagation
+node.on('click', function(evt) {
+  evt.cancelBubble = true;
+});
+
+// bind multiple listeners
+node.on('click touchstart', function() {
+  console.log('you clicked/touched me!');
+});
+
+// namespace listener
+node.on('click.foo', function() {
+  console.log('you clicked/touched me!');
+});
+
+// get the event type
+node.on('click tap', function(evt) {
+  var eventType = evt.type;
+});
+
+// get native event object
+node.on('click tap', function(evt) {
+  var nativeEvent = evt.evt;
+});
+
+// for change events, get the old and new val
+node.on('xChange', function(evt) {
+  var oldVal = evt.oldVal;
+  var newVal = evt.newVal;
+});
+
+// get event targets
+// with event delegations
+layer.on('click', 'Group', function(evt) {
+  var shape = evt.target;
+  var group = evt.currentTarget;
+});
+```
+
 ### off(evtStr) {#off}
 
 移除节点上的事件绑定。传入以空格分隔的事件类型字符串，可以一次移除多个事件绑定，例如 'mousedown mouseup mousemove'。包含命名空间时，可以按名称移除事件绑定，例如 'click.foobar'。如果只提供类似 '.foobar' 的名称，则会移除该命名空间中的所有事件。
@@ -185,11 +248,12 @@ node.remove();
 
 ### destroy() {#destroy}
 
-移除并销毁节点。终止节点并永久删除！调用 destroy() 后不应重新使用该节点。如果节点是容器（Group、Stage 或 Layer），也会销毁所有子节点。
+移除并销毁节点。调用 destroy() 后请勿再次使用该节点。若节点是容器（Group、Stage 或 Layer），其全部子节点也会销毁。销毁前节点会触发 `destroy` 事件，以便持有其引用的代码释放引用。销毁祖先节点时，该节点此时已从父节点分离。
 
 **示例：**
 
 ```javascript
+node.on('destroy', () => console.log('gone'));
 node.destroy();
 ```
 
@@ -284,6 +348,12 @@ node.setAttrs({
 
 **返回值：** `Integer` 
 
+**示例：**
+
+```javascript
+var depth = shape.getDepth(); // 2 for a shape right inside of a layer
+```
+
 ### getRelativePointerPosition() {#getRelativePointerPosition}
 
 获取第一个指针（如鼠标或第一次触摸）相对于当前节点本地坐标的位置
@@ -299,13 +369,13 @@ node.setAttrs({
 rect.getRelativePointerPosition();
 ```
 
-### getAbsolutePosition(Ancestor) {#getAbsolutePosition}
+### getAbsolutePosition(top) {#getAbsolutePosition}
 
 获取节点的绝对位置。该函数可用于计算绝对位置，但位置可以相对于任意祖先节点
 
 **参数：**
 
-- `Ancestor`（Object）：可选的祖先节点
+- `top`（Object，可选）：指定祖先节点。
 
 **返回值：** `Konva.Node` 
 
@@ -569,7 +639,7 @@ var clone = rect.clone({
 - `config.y`（Number）（可选）：canvas 区域的 y 位置
 - `config.width`（Number）（可选）：canvas 区域的宽度
 - `config.height`（Number）（可选）：canvas 区域的高度
-- `config.pixelRatio`（Number）（可选）：输出 canvas 的 pixelRatio。默认值为 1。可以使用此属性提高图像质量，例如用于超高质量导出或在 retina（或类似）显示屏上使用。pixelRatio 将用于乘以导出图像的大小。如果以 pixelRatio = 2 导出 500x500 大小，则生成的图像大小将为 1000x1000。
+- `config.pixelRatio`（Number，可选）：导出画布的像素比，默认为 1。提高像素比可提高导出分辨率。已缓存的节点保留缓存分辨率。如需保留细节，请按导出像素比重建缓存。图像的各边长度都会乘以该值。例如，尺寸为 500×500、pixelRatio 为 2 的图像将导出为 1000×1000。
 - `config.imageSmoothingEnabled`（Boolean）（可选）：如果希望禁用 imageSmoothing，请将其设置为 false
 
 **示例：**
@@ -591,7 +661,7 @@ var canvas = node.toCanvas();
 - `config.width`（Number）（可选）：canvas 区域的宽度
 - `config.height`（Number）（可选）：canvas 区域的高度
 - `config.quality`（Number）（可选）：jpeg 质量。如果使用 "image/jpeg" mimeType，可以指定 0 到 1 之间的质量，其中 0 表示质量非常差，1 表示质量非常高
-- `config.pixelRatio`（Number）（可选）：输出图像 URL 的 pixelRatio。默认值为 1。可以使用此属性提高图像质量，例如用于超高质量导出或在 retina（或类似）显示屏上使用。pixelRatio 将用于乘以导出图像的大小。如果以 pixelRatio = 2 导出 500x500 大小，则生成的图像大小将为 1000x1000。
+- `config.pixelRatio`（Number，可选）：导出图片 URL 对应图像的像素比，默认为 1。提高像素比可提高导出分辨率。已缓存的节点保留缓存分辨率。如需保留细节，请按导出像素比重建缓存。图像的各边长度都会乘以该值。例如，尺寸为 500×500、pixelRatio 为 2 的图像将导出为 1000×1000。
 - `config.imageSmoothingEnabled`（Boolean）（可选）：如果希望禁用 imageSmoothing，请将其设置为 false
 
 **返回值：** `String` 
@@ -610,7 +680,7 @@ var canvas = node.toCanvas();
 - `config.width`（Number）（可选）：canvas 区域的宽度
 - `config.height`（Number）（可选）：canvas 区域的高度
 - `config.quality`（Number）（可选）：jpeg 质量。如果使用 "image/jpeg" mimeType，可以指定 0 到 1 之间的质量，其中 0 表示质量非常差，1 表示质量非常高
-- `config.pixelRatio`（Number）（可选）：输出图像的 pixelRatio。默认值为 1。可以使用此属性提高图像质量，例如用于超高质量导出或在 retina（或类似）显示屏上使用。pixelRatio 将用于乘以导出图像的大小。如果以 pixelRatio = 2 导出 500x500 大小，则生成的图像大小将为 1000x1000。
+- `config.pixelRatio`（Number，可选）：导出图像的像素比，默认为 1。提高像素比可提高导出分辨率。已缓存的节点保留缓存分辨率。如需保留细节，请按导出像素比重建缓存。图像的各边长度都会乘以该值。例如，尺寸为 500×500、pixelRatio 为 2 的图像将导出为 1000×1000。
 - `config.imageSmoothingEnabled`（Boolean）（可选）：如果希望禁用 imageSmoothing，请将其设置为 false
 
 **返回值：** `Promise<Image>` 
@@ -637,10 +707,10 @@ var image = node.toImage({
 - `config.y`（Number）（可选）：canvas 区域的 y 位置
 - `config.width`（Number）（可选）：canvas 区域的宽度
 - `config.height`（Number）（可选）：canvas 区域的高度
-- `config.pixelRatio`（Number）（可选）：输出 canvas 的 pixelRatio。默认值为 1。可以使用此属性提高图像质量，例如用于超高质量导出或在 retina（或类似）显示屏上使用。pixelRatio 将用于乘以导出图像的大小。如果以 pixelRatio = 2 导出 500x500 大小，则生成的图像大小将为 1000x1000。
+- `config.pixelRatio`（Number，可选）：导出画布的像素比，默认为 1。提高像素比可提高导出分辨率。已缓存的节点保留缓存分辨率。如需保留细节，请按导出像素比重建缓存。图像的各边长度都会乘以该值。例如，尺寸为 500×500、pixelRatio 为 2 的图像将导出为 1000×1000。
 - `config.imageSmoothingEnabled`（Boolean）（可选）：如果希望禁用 imageSmoothing，请将其设置为 false
 
-**返回值：** `Promise<Blob>` 
+**返回值：** `Promise<Blob>` <code>无法编码画布时，Promise 会以错误结束。</code>
 
 **示例：**
 
@@ -773,13 +843,13 @@ var isOnScreen = node.isClientRectOnScreen()
 var isOnScreen = node.isClientRectOnScreen({ x: stage.width(), y: stage.height() })
 ```
 
-### Node.create(json, container) {#Node.create}
+### Node.create(data, container) {#Node.create}
 
-使用 JSON 字符串或对象创建节点。反序列化不会生成自定义图形绘制函数、图像或事件处理程序（否则会使序列化对象变得非常庞大）。如果应用使用自定义图形、图像和事件处理程序（很可能会使用），则需要在加载 stage 后选择相应的图形，并通过 on()、setSceneFunc() 和 setImage() 方法设置这些属性
+从 JSON 字符串或对象创建节点。反序列化只还原属性，不还原函数、图像或事件处理器，以免序列化结果体积过大。其中包括自定义图形的 `sceneFunc` 和 `hitFunc`、图像和 `fillPatternImage`、`clipFunc`、`dragBoundFunc`、滤镜函数、Transformer 的 `nodes`、`boundBoxFunc` 和 `anchorStyleFunc`、类型化数组和 `cache()` 状态。应用如果用到了这些内容，请在加载舞台后找到相应节点，再用 `on()`、`sceneFunc()`、`image()` 等方法重新设置。
 
 **参数：**
 
-- `json`（String|Object）：字符串或对象
+- `data`（String|Object）：字符串或对象。
 - `container`（Element）（可选）：仅在创建 stage 节点时使用的可选容器 dom 元素
 
 ### zIndex(index) {#zIndex}
@@ -1167,7 +1237,7 @@ node.offsetY(3);
 
 ### dragDistance(distance) {#dragDistance}
 
-获取或设置拖动距离
+获取或设置拖动距离。指针从按下的位置沿任一坐标轴移动到此距离后开始拖动。默认为 `Konva.dragDistance`。
 
 **参数：**
 
@@ -1230,7 +1300,7 @@ node.height(100);
 
 ### listening(listening) {#listening}
 
-获取或设置 listening 属性。如果需要综合考虑父节点来确定节点是否监听事件，请使用 isListening() 方法。将 listening 设置为 false 的节点不会在命中图中被检测到，因此会在 container.getIntersection() 方法中被忽略
+获取或设置 listening 属性。如果需要考虑父节点来判断节点是否响应事件，请使用 isListening()。命中图不会检测 listening 为 false 的节点，因此 container.getIntersection() 会忽略它们。不监听事件的图层，或隶属于不监听事件的舞台的图层，还会释放命中画布，以减少内存占用。
 
 **参数：**
 
@@ -1273,7 +1343,7 @@ shape.preventDefault(false);
 
 ### filters(filters) {#filters}
 
-获取或设置滤镜。支持函数滤镜、CSS 滤镜字符串或混合数组。CSS 滤镜在可能的情况下使用原生浏览器性能应用，函数滤镜使用 ImageData 操作。CSS 滤镜在不受支持的浏览器中会自动回退到函数滤镜。
+获取或设置滤镜。支持滤镜函数、CSS 滤镜字符串，或两者混用的数组。条件允许时，CSS 滤镜由浏览器原生处理，函数滤镜则直接操作 ImageData。不支持 CSS 滤镜的浏览器会自动回退，支持 blur、brightness、contrast、grayscale、sepia 和 invert。使用核心构建时，前三项需要导入 Blur、Brightness 和 Contrast 滤镜。模糊半径、像素化大小和 CSS 长度使用节点坐标，与缓存的 pixelRatio 无关。自定义滤镜接收 (imageData, pixelRatio)，其中 ImageData 包含底层位图的完整分辨率像素。
 
 **参数：**
 
@@ -1287,7 +1357,8 @@ shape.preventDefault(false);
 // get filters
 var filters = node.filters();
 
-// set CSS filters only (no caching required, uses native performance)
+// set CSS filters only (caching required, uses native performance)
+node.cache();
 node.filters(['blur(5px)', 'brightness(1.2)', 'contrast(1.5)']);
 
 // set function filters only (caching required)
@@ -1375,11 +1446,11 @@ node.size({
 
 ### dragBoundFunc(dragBoundFunc) {#dragBoundFunc}
 
-获取或设置拖动边界函数。用于覆盖默认的拖放位置。
+获取或设置拖动边界函数，用来覆盖默认的拖放位置。调用时会传入节点原本要到达的绝对坐标和原生事件，函数需返回实际使用的绝对坐标。
 
 **参数：**
 
-- `dragBoundFunc`（function）
+- `dragBoundFunc`（function）：返回 `\{ x, y \}` 的 function(pos, evt)。
 
 **返回值：** `function` 
 
@@ -1431,6 +1502,8 @@ node.draggable(false);
 
 - `params`（Object）（可选）：补间参数
 
+**返回值：** `Konva.Tween`
+
 **示例：**
 
 ```javascript
@@ -1454,11 +1527,11 @@ circle.to({
 
 ### brightness(brightness) {#brightness}
 
-获取或设置滤镜亮度。亮度是 -1 到 1 之间的数字。正值会使像素变亮，负值会使像素变暗。与 [Konva.Filters.Brighten](/api/Konva.Filters.html#Brighten) 滤镜一起使用。
+获取或设置滤镜亮度。使用 [Konva.Filters.Brighten](/api/Konva.Filters.html#Brighten) 时，此值为 -1 到 1 之间的数字，累加到每个颜色通道，正值变亮，负值变暗。使用 [Konva.Filters.Brightness](/api/Konva.Filters.html#Brightness) 时，此值为类似 CSS 的倍数，1 表示不变，1.5 表示亮度增加 50%。未设置属性时，两种滤镜均不改变像素。显式设为 0 时，Brightness 会使其变黑。
 
 **参数：**
 
-- `brightness`（Number）：-1 到 1 之间的值
+- `brightness`（Number）
 
 **返回值：** `Number` 
 
@@ -1584,7 +1657,7 @@ circle.to({
 
 ### kaleidoscopePower(power) {#kaleidoscopePower}
 
-获取或设置万花筒强度。与 [Konva.Filters.Kaleidoscope](/api/Konva.Filters.html) 滤镜一起使用。
+获取或设置万花筒滤镜的强度。与 [Konva.Filters.Kaleidoscope](/api/Konva.Filters.html#Kaleidoscope) 滤镜一起使用。
 
 **参数：**
 
@@ -1594,7 +1667,7 @@ circle.to({
 
 ### kaleidoscopeAngle(degrees) {#kaleidoscopeAngle}
 
-获取或设置万花筒角度。与 [Konva.Filters.Kaleidoscope](/api/Konva.Filters.html) 滤镜一起使用。
+获取或设置万花筒滤镜的角度。与 [Konva.Filters.Kaleidoscope](/api/Konva.Filters.html#Kaleidoscope) 滤镜一起使用。
 
 **参数：**
 
@@ -1634,7 +1707,7 @@ circle.to({
 
 ### red(red) {#red}
 
-获取或设置滤镜红色值。与 [Konva.Filters.RGB](/api/Konva.Filters.html#RGB) 滤镜一起使用。
+获取或设置滤镜的红色通道值。与 [Konva.Filters.RGB](/api/Konva.Filters.html#RGB) 或 [Konva.Filters.RGBA](/api/Konva.Filters.html#RGBA) 滤镜一起使用。
 
 **参数：**
 
@@ -1644,7 +1717,7 @@ circle.to({
 
 ### green(green) {#green}
 
-获取或设置滤镜绿色值。与 [Konva.Filters.RGB](/api/Konva.Filters.html#RGB) 滤镜一起使用。
+获取或设置滤镜的绿色通道值。与 [Konva.Filters.RGB](/api/Konva.Filters.html#RGB) 或 [Konva.Filters.RGBA](/api/Konva.Filters.html#RGBA) 滤镜一起使用。
 
 **参数：**
 
@@ -1654,37 +1727,7 @@ circle.to({
 
 ### blue(blue) {#blue}
 
-获取或设置滤镜蓝色值。与 [Konva.Filters.RGB](/api/Konva.Filters.html#RGB) 滤镜一起使用。
-
-**参数：**
-
-- `blue`（Integer）：0 到 255 之间的值
-
-**返回值：** `Integer` 
-
-### red(red) {#red}
-
-获取或设置滤镜红色值。与 [Konva.Filters.RGBA](/api/Konva.Filters.html#RGBA) 滤镜一起使用。
-
-**参数：**
-
-- `red`（Integer）：0 到 255 之间的值
-
-**返回值：** `Integer` 
-
-### green(green) {#green}
-
-获取或设置滤镜绿色值。与 [Konva.Filters.RGBA](/api/Konva.Filters.html#RGBA) 滤镜一起使用。
-
-**参数：**
-
-- `green`（Integer）：0 到 255 之间的值
-
-**返回值：** `Integer` 
-
-### blue(blue) {#blue}
-
-获取/设置滤镜 blue 值。与 [Konva.Filters.RGBA](/api/Konva.Filters.html#RGBA) 滤镜一起使用。
+获取或设置滤镜的蓝色通道值。与 [Konva.Filters.RGB](/api/Konva.Filters.html#RGB) 或 [Konva.Filters.RGBA](/api/Konva.Filters.html#RGBA) 滤镜一起使用。
 
 **参数：**
 
@@ -1704,7 +1747,7 @@ circle.to({
 
 ### threshold(threshold) {#threshold}
 
-获取/设置 threshold。必须是介于 0 和 1 之间的值。与 [Konva.Filters.Threshold](/api/Konva.Filters.html#Threshold) 或 [Konva.Filters.Mask](/api/Konva.Filters.html#Mask) 滤镜一起使用。
+获取或设置阈值。使用 [Konva.Filters.Threshold](/api/Konva.Filters.html#Threshold) 时，取值为 0 到 1，默认为 0.5。使用 [Konva.Filters.Mask](/api/Konva.Filters.html#Mask) 时，取值表示与背景色的色差，范围为 0 到 255，默认为 10。
 
 **参数：**
 

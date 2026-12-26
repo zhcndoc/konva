@@ -8,7 +8,7 @@ description: "学习如何在 Angular 中使用 ng2-konva Image 组件在 HTML5 
 
 要在 Angular 中使用 `Konva` 显示图片，请使用 `ko-image` 并将加载后的 `HTMLImageElement` 赋值给 `image` 属性。
 
-对于 Angular 21 应用，signals 是从 `Image.onload` 等异步回调更新图片配置的最简单方式。
+Angular 默认使用 zoneless 模式，因此 signals 是从 `Image.onload` 等异步回调更新图像配置的最简单方法。
 
 **说明**：演示加载外部图片，并在浏览器完成加载后渲染它。
 
@@ -62,4 +62,4 @@ export default class App implements OnInit {
     imageObj.src = 'https://konvajs.org/assets/yoda.jpg';
   }
 }
-```
+``` 

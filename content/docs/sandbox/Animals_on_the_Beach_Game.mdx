@@ -277,14 +277,16 @@ const Animal = ({ name, startX, startY, outline, onScore }) => {
       onDragStart={(e) => e.target.moveToTop()}
       onDragEnd={(e) => {
         const newPos = { x: e.target.x(), y: e.target.y() };
-        setPos(newPos);
         
         if (!inRightPlace && isNearOutline(newPos, outline)) {
-          setPos({ x: outline.x, y: outline.y });
+          // The snap target can match a previous state coordinate.
+          // Set the node directly because React-Konva skips unchanged props.
+          e.target.position({ x: outline.x, y: outline.y });
           setInRightPlace(true);
           setIsDraggable(false);
           onScore();
         }
+        setPos(e.target.position());
       }}
       onMouseOver={(e) => {
         e.target.image(glowImage);
@@ -329,7 +331,7 @@ const App = () => {
       <Layer>
         <Background />
         <Text
-          text={score >= 4 ? '你赢了！享受你的战利品！' : '啊哈！把动物放在海滩上！'}
+          text={score >= 4 ? 'You win! Enjoy your booty!' : 'Ahoy! Put the animals on the beach!'}
           x={578 / 2}
           y={40}
           fontSize={20}

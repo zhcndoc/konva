@@ -44,7 +44,7 @@ node.brightness(0.8);
 
 ### Brightness(imageData) {#Brightness}
 
-Brightness 滤镜。使用乘法方式的 CSS 兼容亮度滤镜。
+亮度滤镜。与 CSS 兼容的亮度倍数。未设置时，像素保持原样。
 
 **参数：**
 
@@ -151,7 +151,7 @@ HSV 滤镜。调整色相、饱和度和值
 
 ```javascript
 image.filters([Konva.Filters.HSV]);
-image.value(200);
+image.value(1); // twice as bright
 ```
 
 ### Invert(imageData) {#Invert}
@@ -167,6 +167,19 @@ Invert 滤镜
 ```javascript
 node.cache();
 node.filters([Konva.Filters.Invert]);
+```
+
+### Kaleidoscope() {#Kaleidoscope}
+
+万花筒滤镜。
+
+**示例：**
+
+```javascript
+node.cache();
+node.filters([Konva.Filters.Kaleidoscope]);
+node.kaleidoscopePower(3);
+node.kaleidoscopeAngle(45);
 ```
 
 ### Mask(imageData) {#Mask}

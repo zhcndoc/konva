@@ -31,7 +31,7 @@ Ellipse 构造函数
 | fillPatternScaleX（可选） | `Number` |  |
 | fillPatternScaleY（可选） | `Number` |  |
 | fillPatternRotation（可选） | `Number` |  |
-| fillPatternRepeat（可选） | `String` | 可以是 "repeat"、"repeat-x"、"repeat-y" 或 "no-repeat"。默认值为 "no-repeat" |
+| fillPatternRepeat（可选） | `String` | 可设为 "repeat"、"repeat-x"、"repeat-y" 或 "no-repeat"，默认为 "repeat"。 |
 | fillLinearGradientStartPoint（可选） | `Object` | 包含 x 和 y 分量的对象 |
 | fillLinearGradientStartPointX（可选） | `Number` |  |
 | fillLinearGradientStartPointY（可选） | `Number` |  |
@@ -48,13 +48,16 @@ Ellipse 构造函数
 | fillRadialGradientStartRadius（可选） | `Number` |  |
 | fillRadialGradientEndRadius（可选） | `Number` |  |
 | fillRadialGradientColorStops（可选） | `Array` | 颜色停止点数组 |
+| fillRadialGradientScale（可选） | `Object` | 含 x 和 y 分量的对象。围绕梯度终点缩放，可生成椭圆形渐变。 |
+| fillRadialGradientScaleX（可选） | `Number` |  |
+| fillRadialGradientScaleY（可选） | `Number` |  |
 | fillEnabled（可选） | `Boolean` | 启用或禁用填充的标志。默认值为 true |
-| fillPriority（可选） | `String` | 可以是 color、linear-gradient、radial-graident 或 pattern。默认值为 color。fillPriority 属性可以非常方便地在不同填充类型之间切换。例如，如果你想在填充颜色样式和填充图案样式之间切换，只需设置 fill 属性和 fillPattern 属性，然后使用 setFillPriority('color') 以颜色填充渲染图形，或者使用 setFillPriority('pattern') 以填充图案配置渲染图形 |
+| fillPriority（可选） | `String` | 可设为 color、linear-gradient、radial-gradient 或 pattern，默认为 color。fillPriority 属性便于切换填充类型。例如，同时设置 fill 和 fillPattern 后，可用 setFillPriority('color') 渲染纯色填充，或用 setFillPriority('pattern') 渲染图案填充。 |
 | stroke（可选） | `String` | 描边颜色 |
 | strokeWidth（可选） | `Number` | 描边宽度 |
 | fillAfterStrokeEnabled（可选） | `Boolean` | 是否在描边之后绘制填充？默认值为 false。 |
-| hitStrokeWidth（可选） | `Number` | 命中画布上的描边大小。默认值为 "auto"，等于 strokeWidth |
-| strokeHitEnabled（可选） | `Boolean` | 启用或禁用描边命中区域的标志。默认值为 true |
+| hitStrokeWidth（可选） | `Number\|String` | 命中画布上的描边宽度。默认为 "auto"，即等于 strokeWidth。 |
+| strokeHitEnabled（可选） | `Boolean` | 已废弃，请使用 hitStrokeWidth。用于启用或禁用描边命中区域，默认为 true。 |
 | perfectDrawEnabled（可选） | `Boolean` | 启用或禁用使用缓冲画布的标志。默认值为 true |
 | shadowForStrokeEnabled（可选） | `Boolean` | 启用或禁用描边阴影的标志。默认值为 true |
 | strokeScaleEnabled（可选） | `Boolean` | 启用或禁用描边缩放的标志。默认值为 true |
@@ -185,6 +188,7 @@ ellipse.radiusY(200);
 - [miterLimit(miterLimit)](/api/Konva.Shape.html#miterLimit)
 - [sceneFunc(drawFunc)](/api/Konva.Shape.html#sceneFunc)
 - [hitFunc(drawFunc)](/api/Konva.Shape.html#hitFunc)
+- [selfRectFunc(selfRectFunc)](/api/Konva.Shape.html#selfRectFunc)
 - [dash(dash)](/api/Konva.Shape.html#dash)
 - [shadowColor(color)](/api/Konva.Shape.html#shadowColor)
 - [shadowBlur(blur)](/api/Konva.Shape.html#shadowBlur)
@@ -201,6 +205,9 @@ ellipse.radiusY(200);
 - [fillRadialGradientStartRadius(radius)](/api/Konva.Shape.html#fillRadialGradientStartRadius)
 - [fillRadialGradientEndRadius(radius)](/api/Konva.Shape.html#fillRadialGradientEndRadius)
 - [fillRadialGradientColorStops(colorStops)](/api/Konva.Shape.html#fillRadialGradientColorStops)
+- [fillRadialGradientScale(scale)](/api/Konva.Shape.html#fillRadialGradientScale)
+- [fillRadialGradientScaleX(x)](/api/Konva.Shape.html#fillRadialGradientScaleX)
+- [fillRadialGradientScaleY(y)](/api/Konva.Shape.html#fillRadialGradientScaleY)
 - [fillPatternRepeat(repeat)](/api/Konva.Shape.html#fillPatternRepeat)
 - [fillEnabled(enabled)](/api/Konva.Shape.html#fillEnabled)
 - [strokeEnabled(enabled)](/api/Konva.Shape.html#strokeEnabled)
@@ -217,7 +224,7 @@ ellipse.radiusY(200);
 - [fillLinearGradientStartPoint(startPoint)](/api/Konva.Shape.html#fillLinearGradientStartPoint)
 - [strokeLinearGradientStartPoint(startPoint)](/api/Konva.Shape.html#strokeLinearGradientStartPoint)
 - [fillLinearGradientStartPointX(x)](/api/Konva.Shape.html#fillLinearGradientStartPointX)
-- [linearLinearGradientStartPointX(x)](/api/Konva.Shape.html#linearLinearGradientStartPointX)
+- [strokeLinearGradientStartPointX(x)](/api/Konva.Shape.html#strokeLinearGradientStartPointX)
 - [fillLinearGradientStartPointY(y)](/api/Konva.Shape.html#fillLinearGradientStartPointY)
 - [strokeLinearGradientStartPointY(y)](/api/Konva.Shape.html#strokeLinearGradientStartPointY)
 - [fillLinearGradientEndPoint(endPoint)](/api/Konva.Shape.html#fillLinearGradientEndPoint)
@@ -241,6 +248,7 @@ ellipse.radiusY(200);
 - [cache(config)](/api/Konva.Node.html#cache)
 - [isCached()](/api/Konva.Node.html#isCached)
 - [getClientRect(config)](/api/Konva.Node.html#getClientRect)
+- [on(evtStr, handler)](/api/Konva.Node.html#on)
 - [off(evtStr)](/api/Konva.Node.html#off)
 - [remove()](/api/Konva.Node.html#remove)
 - [destroy()](/api/Konva.Node.html#destroy)
@@ -255,7 +263,7 @@ ellipse.radiusY(200);
 - [getAbsoluteZIndex()](/api/Konva.Node.html#getAbsoluteZIndex)
 - [getDepth()](/api/Konva.Node.html#getDepth)
 - [getRelativePointerPosition()](/api/Konva.Node.html#getRelativePointerPosition)
-- [getAbsolutePosition(Ancestor)](/api/Konva.Node.html#getAbsolutePosition)
+- [getAbsolutePosition(top)](/api/Konva.Node.html#getAbsolutePosition)
 - [move(change)](/api/Konva.Node.html#move)
 - [rotate(theta)](/api/Konva.Node.html#rotate)
 - [moveToTop()](/api/Konva.Node.html#moveToTop)

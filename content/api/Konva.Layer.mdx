@@ -65,6 +65,23 @@ Layer 构造函数。Layer 与其自身的 canvas 元素绑定，用于包含组
 
 获取图层 canvas 上下文
 
+### clear(bounds) {#clear}
+
+清除图层的场景画布和命中画布。节点仍然保留，下次调用 `draw()` 时会重新绘制。
+
+**参数：**
+
+- `bounds`（Object，可选）：只清除这个矩形：`\{ x, y, width, height \}`。
+
+**返回值：** `Konva.Layer`
+
+**示例：**
+
+```javascript
+layer.clear();
+layer.clear({ x: 0, y: 0, width: 100, height: 100 });
+```
+
 ### width() {#width}
 
 获取／设置图层宽度。getter 返回 stage 的宽度。setter 不执行任何操作。如果要更改宽度，请使用 `stage.width(value);`
@@ -97,7 +114,7 @@ var height = layer.height();
 
 ### getIntersection(pos) {#getIntersection}
 
-获取可见的相交形状。这是确定一个点是否与形状相交的首选方法。你也可以传入可选的 selector 参数，以返回相交形状节点的祖先。listening 设置为 false 的节点不会被检测到
+获取该点命中的可见图形。判断点是否与图形相交时，应优先使用此方法。它读取命中画布，结果与指针事件一致。不可见或 listening 为 false 的节点不会被检测到，opacity 为 0 的图形仍可命中，`hitStrokeWidth` 也会参与计算。坐标相对于舞台容器的左上角，与 `stage.getPointerPosition()` 一致，不应用舞台的变换。
 
 **参数：**
 
@@ -224,6 +241,7 @@ layer.hitGraphEnabled(true);
 - [cache(config)](/api/Konva.Node.html#cache)
 - [isCached()](/api/Konva.Node.html#isCached)
 - [getClientRect(config)](/api/Konva.Node.html#getClientRect)
+- [on(evtStr, handler)](/api/Konva.Node.html#on)
 - [off(evtStr)](/api/Konva.Node.html#off)
 - [remove()](/api/Konva.Node.html#remove)
 - [destroy()](/api/Konva.Node.html#destroy)
@@ -238,7 +256,7 @@ layer.hitGraphEnabled(true);
 - [getAbsoluteZIndex()](/api/Konva.Node.html#getAbsoluteZIndex)
 - [getDepth()](/api/Konva.Node.html#getDepth)
 - [getRelativePointerPosition()](/api/Konva.Node.html#getRelativePointerPosition)
-- [getAbsolutePosition(Ancestor)](/api/Konva.Node.html#getAbsolutePosition)
+- [getAbsolutePosition(top)](/api/Konva.Node.html#getAbsolutePosition)
 - [move(change)](/api/Konva.Node.html#move)
 - [rotate(theta)](/api/Konva.Node.html#rotate)
 - [moveToTop()](/api/Konva.Node.html#moveToTop)

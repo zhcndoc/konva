@@ -25,7 +25,9 @@ Transformer 构造函数。Transformer 是一种特殊类型的组，允许你�
 | rotationSnaps (optional) | `Array` | 用于旋转吸附的角度数组。默认为 [] |
 | rotationSnapTolerance (optional) | `Number` | 吸附容差。如果距离小于此值，则会吸附。默认为 5 |
 | rotateAnchorOffset (optional) | `Number` | 默认为 50 |
+| rotateAnchorAngle（可选） | `Number` | 旋转锚点在边框周围的角度，单位为度。默认为 0（顶部）。 |
 | rotateAnchorCursor (optional) | `String` | 默认为 crosshair |
+| rotateMode（可选） | `String` | 旋转交互方式。'handle' 使用旋转锚点，'corners' 使用边框四角外侧的隐形区域，'both' 同时启用两种方式。默认为 'handle'。 |
 | padding (optional) | `Number` | 默认为 0 |
 | borderEnabled (optional) | `Boolean` | 是否绘制边框？默认为 true |
 | borderStroke (optional) | `String` | 边框描边颜色 |
@@ -33,16 +35,18 @@ Transformer 构造函数。Transformer 是一种特殊类型的组，允许你�
 | borderDash (optional) | `Array` | 边框虚线数组 |
 | anchorFill (optional) | `String` | 锚点填充颜色 |
 | anchorStroke (optional) | `String` | 锚点描边颜色 |
-| anchorCornerRadius (optional) | `String` | 锚点圆角半径 |
+| anchorCornerRadius（可选） | `Number` | 锚点的圆角半径。 |
 | anchorStrokeWidth (optional) | `Number` | 锚点描边大小 |
 | anchorSize (optional) | `Number` | 默认为 10 |
 | keepRatio (optional) | `Boolean` | 移动边缘时是否保持比例？默认为 true |
-| shiftBehavior (optional) | `String` | 移动边缘时按下 shift 键，Transformer 应如何响应？默认为 'default' |
+| shiftBehavior（可选） | `String` | 拖动边缘时，变换器对 Shift 键的响应方式。'none' 还会禁用按住 Shift 旋转时的角度吸附。默认为 'default'。 |
 | centeredScaling (optional) | `Boolean` | 是否相对于节点中心调整大小？默认为 false |
 | enabledAnchors (optional) | `Array` | 启用的控制柄名称数组 |
 | flipEnabled (optional) | `Boolean` | 变换时是否可以翻转／镜像形状？默认为 true |
-| boundBoxFunc (optional) | `function` | 边界框函数 |
-| ignoreStroke (optional) | `function` | 是否忽略描边大小？默认为 false |
+| boundBoxFunc（可选） | `function` | 边界框函数，参见 [Konva.Transformer#boundBoxFunc](/api/Konva.Transformer.html#boundBoxFunc)。 |
+| anchorDragBoundFunc（可选） | `function` | 限制锚点拖动位置的函数，参见 [Konva.Transformer#anchorDragBoundFunc](/api/Konva.Transformer.html#anchorDragBoundFunc)。 |
+| anchorStyleFunc（可选） | `function` | 设置每个锚点样式的函数，参见 [Konva.Transformer#anchorStyleFunc](/api/Konva.Transformer.html#anchorStyleFunc)。 |
+| ignoreStroke（可选） | `Boolean` | 是否忽略描边宽度。默认为 false。 |
 | useSingleNodeRotation (optional) | `Boolean` | 仅附加一个节点时，是否使用该节点的旋转角度作为 Transformer 的旋转角度？ |
 | shouldOverdrawWholeArea (optional) | `Boolean` | 是否用假的透明形状填充整个 Transformer 区域，以便从空白区域开始拖动？ |
 
@@ -106,7 +110,7 @@ tr.on('transformstart', function() {
 
 ### forceUpdate() {#forceUpdate}
 
-强制更新 Konva.Transformer。当你更新了附加的 Konva.Group 并需要重置 Transformer 大小时使用
+强制更新 Konva.Transformer。变换器会响应已绑定节点的属性变化。如果绑定的是组，也会随其后代节点的变化而更新。如果修改时未设置任何属性，请显式调用，例如原地修改 `Line` 的点数组，或自定义 `getSelfRect()` 依赖了外部状态时。
 
 ### isTransforming() {#isTransforming}
 
@@ -321,6 +325,26 @@ var currentRotationAnchorCursor = transformer.rotateAnchorCursor();
 
 // set
 transformer.rotateAnchorCursor('grab');
+```
+
+### rotateMode(mode) {#rotateMode}
+
+获取或设置用户旋转节点的方式。'handle' 显示旋转锚点，'corners' 启用边框四角外侧的隐形旋转区域，'both' 同时启用两种方式。旋转时按住 Shift 可按 15° 步长吸附，除非 shiftBehavior 为 'none'。通过角部区域旋转时，`getActiveAnchor()` 会返回该区域的名称，例如 'rotater-top-left'。
+
+**参数：**
+
+- `mode`（String）
+
+**返回值：** `String` 
+
+**示例：**
+
+```javascript
+// get
+var rotateMode = transformer.rotateMode();
+
+// set
+transformer.rotateMode('corners');
 ```
 
 ### rotationSnapTolerance(tolerance) {#rotationSnapTolerance}
@@ -627,7 +651,7 @@ transformer.nodes(newNodes);
 
 ### boundBoxFunc(func) {#boundBoxFunc}
 
-获取／设置边界框函数。**重要！**boundBondFunc 使用绝对坐标进行操作
+获取或设置边界框函数。**注意！** boundBoxFunc 使用绝对坐标。两个边界框均采用 `\{ x, y, width, height, rotation \}` 格式，rotation 的单位为弧度。
 
 **参数：**
 
@@ -697,7 +721,7 @@ var anchorStyleFunc = transformer.anchorStyleFunc();
 transformer.anchorStyleFunc(function(anchor) {
  // anchor is a simple Konva.Rect instance
  // it will be executed AFTER all attributes are set, like 'anchorStrokeWidth' or 'anchorFill'
- if (anchor.hasName('.rotater')) {
+ if (anchor.hasName('rotater')) {
    // make rotater anchor filled black and looks like a circle
    anchor.fill('black');
    anchor.cornerRadius(anchor.width() / 2);

@@ -8,13 +8,13 @@ description: "使用 OffscreenCanvas 在 Web Worker 内部运行 Konva 渲染，
 
 ## 如何在 Web Worker 中运行 Konva？
 
-**警告！这个演示是非常实验性的！可能在许多浏览器中无法正常工作。** 请查看 [OffscreenCanvas 兼容性表](https://caniuse.com/#feat=offscreencanvas)。
+自 Konva 10.10 起，Konva 无需任何配置即可在 [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Worker) 中使用 [OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas) 绘制。在另一个线程中渲染，可以让页面主线程保持空闲。
 
-通过一些额外的工作，我们可以在 [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Worker) 中使用 [Offscreen Canvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas) 渲染 `Konva` 阶段，以提高性能或实现一些疯狂的想法。
+Worker 中没有 DOM，因此有三点不同：
 
-您可以使用 Web Worker 使用 `Konva` 制作一些可视化效果。
-
-但 `Konva` 的主要特点之一是它的交互性（对画布形状的完整事件支持）。而在 Web Worker 内部没有 DOM 事件。因此，我们必须编写某种“代理”来传递所有 DOM 事件到 Konva 引擎中。这样我们也可以在 Web Worker 内部拥有交互式对象。
+- **事件。** Worker 中没有 DOM 事件。为了保持图形的交互性，页面需要把事件传给 Worker，就像本示例这样。这部分代码调用了 Konva 的内部方法，请将其视为实验性用法。
+- **图像。** 没有 image 元素。请使用 `createImageBitmap()` 加载图像，并将 `ImageBitmap` 传给 `Konva.Image`。
+- **导出。** 请使用 `toBlob()`。`OffscreenCanvas` 无法生成 data URL，因此 `toDataURL()` 会抛出错误。
 
 这个演示改编自 [跳跃的兔子](/docs/sandbox/Jumping_Bunnies.html) 性能压力测试。
 
@@ -22,25 +22,20 @@ description: "使用 OffscreenCanvas 在 Web Worker 内部运行 Konva 渲染，
 
 您在屏幕上看到的所有内容都是**在另一个 JavaScript 线程中渲染的**！因此，它不应该阻塞当前页面的主 JS 线程。
 
+All you see on that screen is **rendered inside another javascript thread**!. So it should not block main JS thread of the current page.
+
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
 <Tabs>
-  <TabItem value="原生" default>
+  <TabItem value="Vanilla" default>
 ```js live vanilla
 // main.js
 const workerCode = `
-// load konva framework
+// load konva framework, 10.10+ draws on OffscreenCanvas in a worker
 importScripts('https://unpkg.com/konva@10/konva.min.js');
 
-// monkeypatch Konva 以使用离屏画布
-Konva.Util.createCanvasElement = () => {
-  const canvas = new OffscreenCanvas(1, 1);
-  canvas.style = {};
-  return canvas;
-};
-
-// 现在我们可以创建我们的画布内容
+// now we can create our canvas content
 var stage = new Konva.Stage({
   width: 200,
   height: 200,
@@ -52,14 +47,14 @@ stage.add(layer);
 var topGroup = new Konva.Group();
 layer.add(topGroup);
 
-// 计数器将显示兔子的数量
+// counter will show number of bunnies
 var counter = new Konva.Text({
   x: 5,
   y: 35,
 });
 topGroup.add(counter);
 
-// “添加更多兔子”按钮
+// "add more bunnies" button
 var button = new Konva.Label({
   x: 5,
   y: 5,
@@ -75,7 +70,7 @@ button.add(
 
 button.add(
   new Konva.Text({
-    text: '推我以添加兔子',
+    text: 'Push me to add bunnies',
     fontFamily: 'Calibri',
     fontSize: 18,
     padding: 5,
@@ -83,7 +78,7 @@ button.add(
   })
 );
 
-// 可拖动的圆圈以显示交互性
+// draggable circle to show interactivity
 var circle = new Konva.Circle({
   x: stage.width() / 2,
   y: stage.height() / 2,
@@ -94,7 +89,7 @@ var circle = new Konva.Circle({
 topGroup.add(circle);
 
 self.onmessage = function (evt) {
-  // 当画布被传递时，我们可以启动工作线程
+  // when canvas is passes we can start our worker
   if (evt.data.canvas) {
     var canvas = evt.data.canvas;
     stage.setSize({
@@ -109,7 +104,7 @@ self.onmessage = function (evt) {
       ctx.drawImage(layer.getCanvas()._canvas, 0, 0);
     });
   }
-  // 模拟一些拖动和放置事件
+  // emulate some drag&drop events
   if (evt.data.eventName === 'mouseup') {
     Konva.DD._endDragBefore(evt.data.event);
   }
@@ -129,7 +124,7 @@ self.onmessage = function (evt) {
     Konva.DD._endDragAfter(evt.data.event);
   }
 
-  // 将传入的事件传递到舞台
+  // pass incoming events into the stage
   if (evt.data.eventName) {
     const event = evt.data.eventName.replace('mouse', 'pointer');
     stage['_' + event](evt.data.event);
@@ -175,7 +170,7 @@ async function runBunnies() {
     bunny.speedY = Math.random() * 10 - 5;
 
     bunnys.push(bunny);
-    counter.text('兔子数量：' + bunnys.length);
+    counter.text('Bunnies number: ' + bunnys.length);
     layer.add(bunny);
   }
   topGroup.moveToTop();
@@ -198,7 +193,7 @@ async function runBunnies() {
         bunny.speedY = Math.random() * 10 - 5;
         bunnys.push(bunny);
         layer.add(bunny);
-        counter.text('兔子数量：' + bunnys.length);
+        counter.text('Bunnies number: ' + bunnys.length);
         count++;
       }
       topGroup.moveToTop();
@@ -237,7 +232,7 @@ async function runBunnies() {
 runBunnies();
 `;
 
-// 从工作代码创建一个 Blob
+// Create a blob from the worker code
 const blob = new Blob([workerCode], { type: 'application/javascript' });
 const worker = new Worker(URL.createObjectURL(blob));
 
@@ -247,11 +242,11 @@ canvas.style.border = '1px solid black';
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-// 将画布的控制权转移给工作线程
+// transfer control of the canvas to the worker
 const offscreen = canvas.transferControlToOffscreen();
 worker.postMessage({ canvas: offscreen }, [offscreen]);
 
-// 代理所有事件
+// proxy all events
 const events = [
   'mousedown',
   'mouseup',

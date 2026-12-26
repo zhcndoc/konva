@@ -18,7 +18,7 @@ Animation 构造函数。
 
 | 名称 | 类型 | 描述 |
 | ---- | ---- | ----------- |
-| func | `AnimationFn` | 在每个动画帧上执行的函数。该函数会传入一个帧对象，其中包含 timeDiff、lastTime、time 和 frameRate 属性。timeDiff 属性是自上一个动画帧以来经过的毫秒数。time 属性是从动画开始时刻到当前动画帧所经过的毫秒数。lastTime 属性是上一帧的 `time` 值。frameRate 属性是当前帧率，单位为帧／秒。如果某些帧不需要重绘图层，请从函数返回 false |
+| func | `AnimationFn` | 每帧执行的动画函数。它接收一个包含 timeDiff、lastTime、time 和 frameRate 的帧对象。timeDiff 是距上一帧经过的毫秒数。time 累计历次启动与停止之间实际播放的时间，单位为毫秒，不计暂停时长。lastTime 是当前帧的时钟时间戳，单位为毫秒。frameRate 是当前的每秒帧数。如某一帧无需重绘图层，可返回 false。 |
 | layers (可选) | `Konva.Layer\|Array` | 要在每个动画帧上重绘的图层。可以是一个图层、图层数组或 null。不指定节点将不会进行重绘 |
 
 ## 自有方法

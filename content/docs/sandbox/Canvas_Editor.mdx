@@ -132,7 +132,7 @@ function EditableShape({ shape, selected, onSelect, onCommit }) {
       {selected && (
         <Transformer
           ref={transformerRef}
-          rotateAnchorOffset={26}
+          rotateMode="corners"
           anchorStroke="#2563eb"
           borderStroke="#2563eb"
           anchorSize={9}
@@ -327,7 +327,9 @@ Canvas 是一个单独的元素。辅助技术看不到其中的对象、选择�
 
 示例省略了持久化、复制和粘贴、分组、对齐以及协同编辑。在构建对应 UI 之前，先将每项功能加入文档模型。
 
-## 构建还是集成
+<a id="构建还是集成"></a>
+
+## 构建还是集成 {#build-or-integrate}
 
 上面的示例是一个真正的编辑器，同时也是衡量后续工作量的合理标准。Konva 为你提供渲染、命中测试、事件和 Transformer。产品级设计编辑器还需要：
 
@@ -335,7 +337,7 @@ Canvas 是一个单独的元素。辅助技术看不到其中的对象、选择�
 - 字体加载和回退机制，并确保导出时仍然匹配
 - 模板、多页面和资源管理
 - 能够对操作进行分组并在重新加载后保留的历史记录
-- 导出管线，包括超出浏览器 Canvas 限制的尺寸以及适合打印的输出
+- 导出流水线，包括超出浏览器画布尺寸上限的尺寸和[适合印刷的输出](/docs/sandbox/Canvas_to_PDF.html)
 
 这通常需要数月的工作，其中大部分工作与 Canvas 无关。
 

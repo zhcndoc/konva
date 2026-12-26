@@ -8,7 +8,6 @@
     "build": "docusaurus build && node scripts/generate-llms.js",
     "build:core": "docusaurus build --locale en && node scripts/generate-llms.js --locale en",
     "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
@@ -30,22 +29,22 @@
   },
   "dependencies": {
     "@codesandbox/sandpack-react": "^2.20.0",
-    "@docusaurus/core": "3.9.1",
-    "@docusaurus/preset-classic": "3.9.1",
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
     "disqus-react": "^1.1.7",
-    "jsdoc-api": "^9.3.4",
-    "konva": "^10.3.1",
+    "jsdoc-api": "^9.3.6",
+    "konva": "^10.12.0",
     "prism-react-renderer": "^2.4.1",
-    "react": "^18",
-    "react-dom": "^18"
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "3.9.1",
-    "@docusaurus/tsconfig": "3.9.1",
-    "@docusaurus/types": "3.9.1",
-    "typescript": "~5.9.2"
+    "@docusaurus/module-type-aliases": "3.10.2",
+    "@docusaurus/tsconfig": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "typescript": "~5.9.3"
   },
   "browserslist": {
     "production": [
@@ -61,5 +60,8 @@
   },
   "engines": {
     "node": ">=18.0"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.1"
   }
 }

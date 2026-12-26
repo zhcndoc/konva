@@ -6,7 +6,7 @@ slug: Simple_Drag_Bounds.html
 description: "学习如何使用 Konva.js 在 HTML5 Canvas 上约束拖拽移动。设置拖拽边界以限制形状可以被拖拽的位置。"
 ---
 
-要限制使用 Konva 拖拽和放置的形状的运动，我们可以使用 `dragmove` 事件并在其中重写拖拽和放置位置。
+要限制在 Konva 中拖动的图形的移动范围，可以监听 `dragmove` 事件，并在其中覆盖拖放位置。
 
 这个事件可以用于以各种方式约束拖拽和放置的运动，例如限制水平方向、垂直方向、对角线或径向的运动，甚至可以限制节点保持在一个框、圆或任何其他路径内。
 
@@ -20,7 +20,7 @@ shape.on('dragmove', () => {
 
 _提示：你可以使用 `shape.absolutePosition()` 方法获取/设置节点的绝对位置，而不是相对的 `x` 和 `y`。_
 
-**说明：** 拖拽水平文本并观察它只能水平移动。拖拽垂直文本并观察它只能垂直移动。**
+**操作说明：** 拖动横向文字，观察它只能水平移动。再拖动纵向文字，观察它只能垂直移动。
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
@@ -81,11 +81,16 @@ const App = () => {
   const [verticalPosition, setVerticalPosition] = useState({ x: 200, y: 50 });
 
   const handleHorizontalDragMove = (e) => {
-    setHorizontalPosition({ x: e.target.x(), y: 50 });
+    // The y prop stays 50, so React-Konva will not reapply it after a drag.
+    // Constrain the node directly, then save its actual position in state.
+    e.target.y(50);
+    setHorizontalPosition(e.target.position());
   };
 
   const handleVerticalDragMove = (e) => {
-    setVerticalPosition({ x: 200, y: e.target.y() });
+    // The x prop stays 200, so a state update alone cannot lock this axis.
+    e.target.x(200);
+    setVerticalPosition(e.target.position());
   };
 
   return (

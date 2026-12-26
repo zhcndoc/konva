@@ -180,7 +180,7 @@ var node = stage.findOne(node => {
 
 ### getAllIntersections(pos) {#getAllIntersections}
 
-获取与某个点相交的所有图形。注意：由于此方法必须清除临时画布并重绘容器中的每个图形，因此它只应在特殊情况下使用，因为其性能非常差。如果可能，请使用 [Konva.Stage#getIntersection](/api/Konva.Stage.html#getIntersection) 方法，因为其性能好得多，listening 设置为 false 的节点不会被检测到
+获取与指定点相交的所有图形。此方法会清空临时画布并重绘容器内的所有图形，开销很大，仅适合特殊场景。尽可能使用性能更好的 [Konva.Stage#getIntersection](/api/Konva.Stage.html#getIntersection)。不可见或 listening 为 false 的节点不会被检测到。
 
 **参数：**
 
@@ -336,6 +336,7 @@ container.clipFunc(function(ctx) {
 - [cache(config)](/api/Konva.Node.html#cache)
 - [isCached()](/api/Konva.Node.html#isCached)
 - [getClientRect(config)](/api/Konva.Node.html#getClientRect)
+- [on(evtStr, handler)](/api/Konva.Node.html#on)
 - [off(evtStr)](/api/Konva.Node.html#off)
 - [remove()](/api/Konva.Node.html#remove)
 - [destroy()](/api/Konva.Node.html#destroy)
@@ -350,7 +351,7 @@ container.clipFunc(function(ctx) {
 - [getAbsoluteZIndex()](/api/Konva.Node.html#getAbsoluteZIndex)
 - [getDepth()](/api/Konva.Node.html#getDepth)
 - [getRelativePointerPosition()](/api/Konva.Node.html#getRelativePointerPosition)
-- [getAbsolutePosition(Ancestor)](/api/Konva.Node.html#getAbsolutePosition)
+- [getAbsolutePosition(top)](/api/Konva.Node.html#getAbsolutePosition)
 - [move(change)](/api/Konva.Node.html#move)
 - [rotate(theta)](/api/Konva.Node.html#rotate)
 - [moveToTop()](/api/Konva.Node.html#moveToTop)

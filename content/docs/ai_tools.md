@@ -89,9 +89,13 @@ npx crawl-chat-mcp --id=67d221efb4b9de65095a2579 --name=konva_documentation
 Konva 为 AI 工具提供机器可读的文档文件：
 
 - [`/llms.txt`](/llms.txt) — Konva 的简明概述及关键文档链接（遵循 [llmstxt.org](https://llmstxt.org/) 标准）
+- [`/llms-full.txt`](pathname:///llms-full.txt) — 与索引相同，后附每个文档页面的全文，适合一次读取整个文件的工具。
+- [`/llms-small.txt`](pathname:///llms-small.txt) — 同样包含索引和正文，但省略沙盒示例，体积适合单个模型上下文。
 - [`<page>.md`](pathname:///docs/overview.md) — 每个文档页面也会在相同路径下以带有 `.md` 扩展名的纯 Markdown 形式提供
 
 这些文件帮助 AI 助手提供有关 Konva 的准确答案。
+
+如果你使用 [Polotno](https://polotno.com/?utm_source=konvajs&utm_medium=docs&utm_content=ai-tools) 构建设计编辑器，可以参阅其[使用 AI 构建](https://polotno.com/docs/build-with-ai?utm_source=konvajs&utm_medium=docs&utm_content=ai-tools)页面，获取对应的文档文件和 MCP 配置。Polotno 是由 Konva 维护者基于 Konva 开发的商业设计编辑器 SDK。
 
 ## 使用 AI 配合 Konva 的技巧
 
@@ -100,4 +104,5 @@ Konva 为 AI 工具提供机器可读的文档文件：
 - 在提示词中明确提及"Konva"或"react-konva"
 - 引用特定的 Konva 功能（例如"Transformer"、"Layer"、"toDataURL"）
 - 一次询问一个任务，而不是合并多个问题
+- 对于导出任务，请说明你需要哪种输出。Konva 导出的是栅格图像，而 AI 助手常常用“PDF 中嵌入图像”来回答“PDF”。[Canvas 转 PDF](/docs/sandbox/Canvas_to_PDF.html) 页面说明了这种做法在什么情况下不够用
 - 根据 [Konva 文档](https://konvajs.org/docs/overview.html) 和 [API 参考](https://konvajs.org/api/Konva.html) 验证 AI 生成的代码。

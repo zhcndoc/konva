@@ -29,6 +29,7 @@ sidebar_position: 1
 - [Circle](/api/Konva.Circle.html)
 - [Ellipse](/api/Konva.Ellipse.html)
 - [Image](/api/Konva.Image.html)
+- [Text](/api/Konva.Text.html)
 - [Label](/api/Konva.Label.html)
 - [Tag](/api/Konva.Tag.html)
 - [Rect](/api/Konva.Rect.html)
@@ -36,7 +37,6 @@ sidebar_position: 1
 - [Ring](/api/Konva.Ring.html)
 - [Sprite](/api/Konva.Sprite.html)
 - [Star](/api/Konva.Star.html)
-- [Text](/api/Konva.Text.html)
 - [TextPath](/api/Konva.TextPath.html)
 - [Transformer](/api/Konva.Transformer.html)
 - [Wedge](/api/Konva.Wedge.html)
@@ -101,7 +101,7 @@ Konva.legacyTextRendering = true;
 
 全局像素比配置。KonvaJS 会自动检测当前设备的像素比。但如果你想使用自定义值，也可以覆盖此属性。请在初始化任何组件之前设置此值。
 
-**默认值：** `undefined`
+**默认值：** `window.devicePixelRatio || 1`
 
 **示例：**
 
@@ -112,7 +112,7 @@ Konva.pixelRatio = 1;
 
 ### static dragDistance
 
-拖动距离属性。如果你开始拖动一个节点，可能希望等待指针从起始点移动一定距离后再开始拖动。默认值为 3px。
+拖动距离。在指针沿任一坐标轴从起点移动指定距离之前，可以推迟开始拖动节点。默认为 3 像素。
 
 **默认值：** `3`
 
@@ -138,7 +138,7 @@ node.rotation(Math.PI / 2); // PI/2 radian
 
 ### static showWarnings
 
-显示有关错误或错误 API 使用方式的各种警告
+显示 API 用法错误的警告（`Konva.Util.warn`）。错误始终会输出。
 
 **默认值：** `true`
 
@@ -179,7 +179,58 @@ Konva.releaseCanvasOnDestroy = true;
 
 返回当前是否处于拖放活动状态
 
+### isTransforming() {#isTransforming}
+
+返回当前是否有 Transformer 正在变换节点。
+
 ### isDragReady() {#isDragReady}
 
 返回拖放操作是否已准备就绪，但不一定已经开始
+
+### setCanvasBackend(backend) {#setCanvasBackend}
+
+设置 Konva 用于绘制的画布库。Konva 会通过它创建每个画布和图像，包括用于测量文本和创建渐变的上下文。设置会应用到此后创建的对象。此前创建的舞台和节点会保留其画布，如需切换请重新创建。
+
+**参数：**
+
+- `backend`（Object）
+- `backend.name`（String）：Konva.getCanvasBackend() 返回的名称。
+- `backend.createCanvas`（function）：返回新画布。
+- `backend.createImage`（function，可选）：返回新图像。
+- `backend.createDOMMatrix`（function，可选）：返回新的 DOMMatrix，参见 Konva.Util.createDOMMatrix。
+- `backend.createPath2D`（function，可选）：返回新的 Path2D，参见 Konva.Util.createPath2D。
+
+**示例：**
+
+```javascript
+import { Canvas, Image } from '@napi-rs/canvas';
+Konva.setCanvasBackend({
+  name: 'my-napi-rs',
+  createCanvas: () => new Canvas(300, 150),
+  createImage: () => new Image(),
+});
+```
+
+### getCanvasBackend() {#getCanvasBackend}
+
+返回 Konva 用于绘制的画布后端名称。在浏览器中为 "web"，在 Web Worker 中为 "offscreen-canvas"，自定义名称取自 Konva.setCanvasBackend() 的配置。如果直接替换了 Konva.Util.createCanvasElement，则为 "custom"。未设置后端时返回 null，例如 Node.js 中尚未设置后端的情形。
+
+**返回值：** `String|null`
+
+### beginUpdateBatch() {#beginUpdateBatch}
+
+在多个同步节点更改期间推迟 Konva.Transformer 的自动更新，并在调用返回的函数时统一更新一次。通常每次修改绑定节点后，变换器都会更新并测量所有绑定的节点。批量修改 N 个已选节点时，可将 N 次测量合并为一次。单次调用 setAttrs()、position()、destroyChildren() 或 removeChildren() 以及单个动画帧已经内置批处理。此方法可用于其他操作，例如一次 React 提交或撤销。属性和变更事件仍同步更新。批处理中，变换器自身的 x()、y()、width()、height() 和 getClientRect() 在读取时计算。锚点会在批处理结束或被绘制、测量时更新。变更事件在批处理中触发，监听器可看到新属性和变换器的边界框。如需此时访问新的锚点，请调用 transformer.update()。批处理可嵌套。请在 finally 块中调用返回的函数，并在 await 或动画帧开始前结束批处理。
+
+**返回值：** `function` <code>结束批处理并执行等待中的更新。</code>
+
+**示例：**
+
+```javascript
+const finish = Konva.beginUpdateBatch();
+try {
+  selectedNodes.forEach((node) => node.width(100));
+} finally {
+  finish();
+}
+```
 

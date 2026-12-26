@@ -10,6 +10,26 @@ description: "Konva.js 的 Konva.Util 命名空间参考：用于在 HTML5 Canva
 
 ## 自有方法
 
+### createDOMMatrix(init) {#createDOMMatrix}
+
+用 Konva 当前的画布库创建 DOMMatrix。如果没有在 Konva.setCanvasBackend() 中提供 createDOMMatrix，则使用画布库自身上下文中的类。
+
+**参数：**
+
+- `init`（Array，可选）：六个数值 a、b、c、d、e、f。
+
+**返回值：** `DOMMatrix`
+
+### createPath2D(path) {#createPath2D}
+
+用 Konva 当前的画布库创建 Path2D，例如用于 clipFunc。如果没有在 Konva.setCanvasBackend() 中提供 createPath2D，则使用全局 Path2D。
+
+**参数：**
+
+- `path`（String，可选）：SVG 路径数据。
+
+**返回值：** `Path2D`
+
 ### getRandomColor() {#getRandomColor}
 
 返回随机十六进制颜色
@@ -28,13 +48,13 @@ shape.fill(Konva.Util.getRandomColor());
 
 ### getHitColor() {#getHitColor}
 
-获取用于命中检测的随机颜色（如果 canvas farbling 处于活动状态，则进行标准化）
+获取用于命中检测的随机颜色，量化到命中颜色网格。
 
 **返回值：** `String` <code>十六进制颜色字符串</code>
 
 ### getHitColorKey(r, g, b) {#getHitColorKey}
 
-根据 RGB 值获取命中颜色键（如果 canvas farbling 处于活动状态，则进行标准化）
+从 RGB 值获取命中颜色键，量化到命中颜色网格。
 
 **参数：**
 
@@ -46,13 +66,13 @@ shape.fill(Konva.Util.getRandomColor());
 
 ### getSnappedHexColor(hex) {#getSnappedHexColor}
 
-将十六进制颜色值调整为以 0 结尾（用于 canvas farbling 的标准化）
+将十六进制颜色量化到命中颜色网格。
 
 **参数：**
 
 - `hex`（String）：十六进制颜色字符串（例如 "#ff00ff"）
 
-**返回值：** `String` <code>标准化的十六进制颜色字符串</code>
+**返回值：** `String` <code>量化后的十六进制颜色字符串。</code>
 
 ### getRGB(color) {#getRGB}
 

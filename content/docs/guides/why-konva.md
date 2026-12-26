@@ -36,6 +36,8 @@ Konva 是正确的选择，当你的应用程序需要**带有用户操作的交
 - **数据可视化仪表板** — 超越图表库提供的自定义可视化，带有交互式工具提示和点击穿透
 - **表单构建器和配置器** — 拖放布局编辑器、产品配置器 ([演示](/docs/sandbox/Window_Frame_Designer.html))
 
+如果设计编辑器是产品的一项功能，可以集成 [Polotno](https://polotno.com/?utm_source=konvajs&utm_medium=docs&utm_content=why-konva)。这是 Konva 维护者基于 Konva 开发的商业设计编辑器 SDK，提供模板、文本编辑和导出功能。[Canvas 编辑器示例](/docs/sandbox/Canvas_Editor.html#build-or-integrate)介绍了何时适合自行开发，何时适合集成。
+
 ## Konva 不是什么
 
 Konva 是一个专注的工具。它不试图做所有事情：

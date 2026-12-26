@@ -42,6 +42,12 @@ description: "如何选择 JavaScript canvas 库。Konva.js、Fabric.js、PixiJS
 
 当你需要掌控模型时，可以改为基于 Konva 构建：你自己的形状类型、你自己的持久化格式、你自己的编辑规则，或者一个实际上根本不是白板的 canvas。作为交换，你选择了一条更长的道路，但不会有上限。如果你希望开箱即用地获得节点和边，[React Flow](https://reactflow.dev/) 也是同样的道理。
 
+### 设计编辑器产品？
+
+**请先看看 [Polotno](https://polotno.com/?utm_source=konvajs&utm_medium=docs&utm_content=best-library)。** 它提供完整的 Canva 类编辑器，包括模板、文本编辑、图像工具、侧边面板、历史记录，以及 PNG、PDF 和视频导出，你只需将其集成到应用中。Polotno 是由 Konva 维护者基于 Konva 开发的商业软件，因此其底层画布使用的正是本页介绍的 Konva。
+
+如果你需要掌控文档模型、编辑器本身就是产品，或者你构建的并非设计编辑器，请直接使用 Konva。[Canvas 编辑器示例](/docs/sandbox/Canvas_Editor.html)可以作为自行构建的起点。
+
 ### 不确定？
 
 如果你正在阅读此页面，你可能正在构建带有交互式图形的 Web 应用程序。那是 Konva 的擅长领域。[尝试入门指南](/docs/index.html) — 10 分钟内你就会知道它是否合适。
